@@ -39,6 +39,7 @@ Later Dec 13 (all live via /push-live): Record folded into the chat; one-view ed
 Andrew to try on the live app: 1. upload one real front cover (only tested with a stand-in for Drive); 2. ask Claude in the chat to "add a foreword" (the tool was tested alone, not through live Claude).
 Not done yet: Download book (Word, PDF, Markdown) leaves out the new pages and covers (title, contents, front matter, copyright, covers); the spine-text cut-off (80 pages) and KDP paper thicknesses are from memory: check them on KDP's site.
 Tests (scratchpad, not in the repo): t14 panels/editing, t17 pages/covers/spine, t19 sections. t12 is out of date (looks for top-bar buttons moved to the sidebar).
+Phone wrapping (Dec 13, NOT live yet: needs /push-live): book title, subtitle and chapter titles are now text boxes that wrap (class oneline: Enter moves on, pasted line breaks become spaces); sidebar names wrap on phones; the top bar's book name wraps to 2 lines; long words break instead of running off screen.
 Ideas for later: share books with the team; upload a Word/PDF manuscript to import it; chapter version history; Download book with the new pages and covers.
 
 ### Session Nov 5, 2026: where we stopped (all of it is live on main)

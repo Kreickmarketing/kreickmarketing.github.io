@@ -243,6 +243,8 @@ main{padding:0 0 120px}
 @media(pointer:coarse){.chtools{opacity:1}}
 .chtools .ibtn{width:32px;height:32px}
 .paper .dch-t{font:300 1.9rem/1.15 Saira,system-ui,sans-serif;letter-spacing:-.01em;margin:4px 0 16px}
+/* Titles are text boxes that wrap onto more lines (Enter does not add a line) */
+.paper textarea.oneline{display:block;width:100%;resize:none;overflow:hidden;field-sizing:content;overflow-wrap:break-word;word-break:break-word}
 .paper .dch-x{display:block;resize:none;overflow:hidden;font:400 1.06rem/1.75 Saira,system-ui,sans-serif;min-height:5.25em;field-sizing:content}
 .doc-empty{margin-top:32px}
 .d-add{margin-top:36px;display:inline-flex;align-items:center;gap:6px}
@@ -480,6 +482,13 @@ body.is-resizing .side,body.is-resizing .dock{transition:none}
 .sp-out{background:var(--bg);border-radius:10px;padding:12px 14px;margin:4px 0 12px;font-size:.92rem;line-height:1.55}
 .sp-out b{font-size:1.15rem;font-weight:600}
 .sp-out .warn{color:var(--acc)}
+body{overflow-wrap:break-word}
+@media(max-width:900px){
+  .side .sitem{white-space:normal;height:auto;padding-top:7px;padding-bottom:7px}
+  .side .sitem span{overflow-wrap:anywhere;line-height:1.3}
+  .chead small,#chatSt{white-space:normal}
+  #mTitle{white-space:normal;text-overflow:clip;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;font-size:.95rem;line-height:1.2}
+}
 </style>
 </head>
 <body>
@@ -512,8 +521,8 @@ body.is-resizing .side,body.is-resizing .dock{transition:none}
 <div id="writeView">
   <div class="paper">
     <p class="note" id="hNote" hidden>Sample book. Edit anything to make it yours, or start a new book.</p>
-    <input class="d-title" data-f="title" placeholder="Book title" aria-label="Book title" autocomplete="off">
-    <input class="d-sub" data-f="subtitle" placeholder="Add a subtitle" aria-label="Subtitle" autocomplete="off">
+    <textarea class="d-title oneline" rows="1" data-f="title" placeholder="Book title" aria-label="Book title" autocomplete="off"></textarea>
+    <textarea class="d-sub oneline" rows="1" data-f="subtitle" placeholder="Add a subtitle" aria-label="Subtitle" autocomplete="off"></textarea>
     <button class="d-by" type="button" id="dBy" data-pane="details"></button>
     <div id="doc"></div>
     <button class="btn d-add" type="button" id="docAdd"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> Add chapter</button>
@@ -815,7 +824,7 @@ function renderHead(){
 function renderBook(){
   const b=book();
   $('#kind').innerHTML=Object.entries(KINDS).map(([v,k])=>`<option value="${v}">${esc(k.label)}</option>`).join('');
-  document.querySelectorAll('[data-f]').forEach(el=>{el.value=b[el.dataset.f]||''});
+  document.querySelectorAll('[data-f]').forEach(el=>{el.value=b[el.dataset.f]||''});growTitles();
 }
 document.addEventListener('input',e=>{
   const f=e.target.dataset&&e.target.dataset.f;if(!f)return;
@@ -846,16 +855,21 @@ $('#olGo').onclick=async e=>{
 
 /* ---------- the book as one page (chapters one after another) and the outline ---------- */
 const sizeByJs=!(window.CSS&&CSS.supports('field-sizing','content'));
+document.addEventListener('keydown',e=>{const t=e.target;if(e.key!=='Enter'||e.isComposing||!t.classList||!t.classList.contains('oneline'))return;e.preventDefault();
+  const next=t.classList.contains('dch-t')?t.closest('.dch').querySelector('.dch-x'):t.classList.contains('d-title')?$('.d-sub'):null;if(next){next.focus();next.setSelectionRange(0,0)}else t.blur()});
+document.addEventListener('input',e=>{const t=e.target;if(!t.classList||!t.classList.contains('oneline'))return;
+  if(/[\r\n]/.test(t.value)){const p=t.selectionStart;t.value=t.value.replace(/\s*[\r\n]+\s*/g,' ');t.setSelectionRange(p,p)}grow(t)},true);
+const growTitles=()=>{if(sizeByJs)document.querySelectorAll('.paper textarea.oneline').forEach(t=>{t.style.height='auto';t.style.height=t.scrollHeight+'px'})};
 function grow(t){if(!sizeByJs)return;const y=scrollY;t.style.height='auto';t.style.height=t.scrollHeight+'px';if(scrollY!==y)scrollTo(0,y)}
 const IC={up:'<path d="M12 19V5M6 11l6-6 6 6"/>',down:'<path d="M12 5v14M6 13l6 6 6-6"/>',exp:'<path d="M12 3v6M9 6l3-3 3 3M12 21v-6M9 18l3 3 3-3M4 12h16"/>',del:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>'};
 const ctool=(k,ic,l)=>`<button class="ibtn" type="button" data-ct="${k}" title="${l}" aria-label="${l}"><svg viewBox="0 0 24 24" aria-hidden="true">${IC[ic]}</svg></button>`;
 function renderDoc(){
   const b=book(),y=scrollY;
   if(selCh&&!chap(selCh))selCh=null;
-  $('#doc').innerHTML=b.chapters.length?b.chapters.map((c,i)=>`<article class="dch" id="ch-${esc(c.id)}" data-id="${esc(c.id)}"><div class="dch-h"><span class="dch-n">${esc(chLabel(b,c))}</span><span class="dch-w">${fmt(wc(c.text))} words</span><div class="chtools">${ctool('up','up','Move up')}${ctool('down','down','Move down')}<span class="ai">${ctool('expand','exp','Expansion guide')}</span>${ctool('del','del','Delete chapter')}</div></div><input class="dch-t" placeholder="Chapter title" aria-label="Chapter ${i+1} title" autocomplete="off"><textarea class="dch-x" placeholder="Start writing, or ask Claude to draft this chapter." aria-label="Chapter ${i+1} text"></textarea></article>`).join('')
+  $('#doc').innerHTML=b.chapters.length?b.chapters.map((c,i)=>`<article class="dch" id="ch-${esc(c.id)}" data-id="${esc(c.id)}"><div class="dch-h"><span class="dch-n">${esc(chLabel(b,c))}</span><span class="dch-w">${fmt(wc(c.text))} words</span><div class="chtools">${ctool('up','up','Move up')}${ctool('down','down','Move down')}<span class="ai">${ctool('expand','exp','Expansion guide')}</span>${ctool('del','del','Delete chapter')}</div></div><textarea class="dch-t oneline" rows="1" placeholder="Title" aria-label="${esc(chLabel(b,c))} title" autocomplete="off"></textarea><textarea class="dch-x" placeholder="Start writing, or ask Claude to draft this chapter." aria-label="Chapter ${i+1} text"></textarea></article>`).join('')
     :'<p class="empty doc-empty">No chapters yet. Add one below, or open <b>Details</b> and let Claude suggest an outline.</p>';
   $('#doc').querySelectorAll('.dch').forEach(a=>{const c=chap(a.dataset.id);a.querySelector('.dch-t').value=c.title;a.querySelector('.dch-x').value=c.text});
-  if(sizeByJs)$('#doc').querySelectorAll('.dch-x').forEach(t=>{t.style.height='auto';t.style.height=t.scrollHeight+'px'});
+  if(sizeByJs)$('#doc').querySelectorAll('.dch-x').forEach(t=>{t.style.height='auto';t.style.height=t.scrollHeight+'px'});growTitles();
   scrollTo(0,y);
   renderOutline();
 }
@@ -915,7 +929,7 @@ $('#outline').addEventListener('dragend',()=>{dragId=null;clearDrag()});
 let spyRaf=0,spyHold=0;
 addEventListener('scroll',()=>{if(spyRaf||printMode||Date.now()<spyHold)return;spyRaf=requestAnimationFrame(()=>{spyRaf=0;let id=null;for(const a of $('#doc').children){if(!a.dataset.id)break;if(a.getBoundingClientRect().top<180)id=a.dataset.id;else break}
   if(!id&&$('#doc').firstElementChild)id=$('#doc').firstElementChild.dataset.id;if(id&&id!==selCh){selCh=id;markOutline()}})},{passive:true});
-let growT=null;addEventListener('resize',()=>{if(!sizeByJs)return;clearTimeout(growT);growT=setTimeout(()=>$('#doc').querySelectorAll('.dch-x').forEach(grow),150)});
+let growT=null;addEventListener('resize',()=>{if(!sizeByJs)return;clearTimeout(growT);growT=setTimeout(()=>{$('#doc').querySelectorAll('.dch-x').forEach(grow);growTitles()},150)});
 
 /* ---------- expand tab ---------- */
 function chOptions(el,anyLabel){
