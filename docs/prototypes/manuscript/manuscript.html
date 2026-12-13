@@ -11,7 +11,7 @@
    LAYOUT desktop: a sidebar like Claude's (sections, New book, the books list, Save / Download / Delete),
      collapsible to icons; Claude chat opens as a pop-up window.
    PHONE (≤900px): top bar with ☰ (the sidebar slides in), 5 tab icons at the bottom
-     (Book, Chapters, Record, Layout, Claude); Claude chat opens full screen.
+     (Book, Chapters, Sources, Layout, Claude); Claude chat opens full screen.
    COLOUR Clay Light ground, Midnight ink, Rogue Cherry actions, Tidal Azure focus
    TYPE Saira throughout */
 :root{color-scheme:light dark;
@@ -116,15 +116,12 @@ blockquote{margin:0 0 12px;padding:10px 16px;border-left:3px solid var(--clay);f
 .sum .big{font-weight:200;font-size:4rem;letter-spacing:-.04em;color:var(--acc);line-height:.9}
 .prose{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;margin-top:12px;white-space:pre-wrap;font-weight:300;font-size:1.08rem;line-height:1.7}
 .area .prose{background:var(--panel)}
-.qbox{background:var(--accsoft);border-radius:12px;padding:14px 16px;margin:16px 0}
-.qbox label{color:var(--acc);margin:0}
-#rcQ{font-size:1.25rem;font-weight:300;line-height:1.35;background:transparent;border-color:transparent;padding:6px 0;min-height:80px}
-#rcQ:focus{border-color:var(--line);background:var(--field);padding:6px 10px}
-#mic[aria-pressed=true],#chatMic[aria-pressed=true]{background:var(--acc);color:var(--accink);border-color:var(--acc)}
-#micLive{color:var(--muted);font-style:italic;font-size:.9rem}
-.tip{border-top:1px solid var(--line);margin-top:18px;padding-top:14px;font-size:.9rem;color:var(--muted)}
-#rcHist li button{grid-template-columns:minmax(0,1fr)}
-#rcHist small{color:var(--muted);display:block}
+#chatMic[aria-pressed=true]{background:var(--acc);color:var(--accink);border-color:var(--acc)}
+#rcHist details{border-top:1px solid var(--line);padding:4px 0}
+#rcHist summary{cursor:pointer;padding:10px 4px;list-style-position:outside;margin-left:1.1em}
+#rcHist summary small{color:var(--muted);display:block}
+#rcHist .raw{color:var(--muted);font-size:.9rem;white-space:pre-wrap;margin:10px 0 0}
+#rcHist .empty{color:var(--muted);margin:8px 0 0}
 ul.quotes{list-style:none;padding:0;margin:14px 0 0}
 ul.quotes li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:start;padding:10px 0;border-top:1px solid var(--line);font-weight:300;font-style:italic;font-size:1.05rem}
 .ol label.ck{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:start;color:var(--ink);font-weight:300;padding:12px;background:var(--bg);border-radius:10px;margin-bottom:8px}
@@ -294,7 +291,7 @@ body.claude-working main,body.claude-working .side,body.claude-working .tabbar{o
 <aside class="side" id="side" aria-label="Manuscript studio">
   <div class="shead"><a class="logo" href="/apps" title="Back to Clearmark Apps">MS</a><b class="lbl">Manuscript</b><button class="ibtn" type="button" id="sideToggle" aria-label="Collapse sidebar" title="Collapse sidebar"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M9.5 4.5v15"/></svg></button><button class="ibtn" type="button" id="drawerClose" aria-label="Close menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <button class="sitem new" type="button" id="bkNew" title="New book"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>New book</span></button>
-  <nav class="snav" aria-label="Sections"><a class="sitem" href="#book" data-v="book" title="Book"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h10a3 3 0 0 1 3 3V20H8a3 3 0 0 1-3-3z M5 17a3 3 0 0 1 3-3h10"/></svg><span>Book</span></a><a class="sitem" href="#chapters" data-v="chapters" title="Chapters"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg><span>Chapters</span></a><a class="sitem" href="#expand" data-v="expand" title="Expand"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v6M9 6l3-3 3 3M12 21v-6M9 18l3 3 3-3M4 12h16"/></svg><span>Expand</span></a><a class="sitem" href="#record" data-v="record" title="Record"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span>Record</span></a><a class="sitem" href="#sources" data-v="sources" title="Sources"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h4v4c0 3-2 5-4 6M15 7h4v4c0 3-2 5-4 6"/></svg><span>Sources</span></a><a class="sitem" href="#layout" data-v="layout" title="Layout"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><span>Layout</span></a><button class="sitem" type="button" data-chat title="Claude"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/></svg><span>Claude</span></button></nav>
+  <nav class="snav" aria-label="Sections"><a class="sitem" href="#book" data-v="book" title="Book"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h10a3 3 0 0 1 3 3V20H8a3 3 0 0 1-3-3z M5 17a3 3 0 0 1 3-3h10"/></svg><span>Book</span></a><a class="sitem" href="#chapters" data-v="chapters" title="Chapters"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg><span>Chapters</span></a><a class="sitem" href="#expand" data-v="expand" title="Expand"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v6M9 6l3-3 3 3M12 21v-6M9 18l3 3 3-3M4 12h16"/></svg><span>Expand</span></a><a class="sitem" href="#sources" data-v="sources" title="Sources"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h4v4c0 3-2 5-4 6M15 7h4v4c0 3-2 5-4 6"/></svg><span>Sources</span></a><a class="sitem" href="#layout" data-v="layout" title="Layout"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><span>Layout</span></a><button class="sitem" type="button" data-chat title="Claude"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/></svg><span>Claude</span></button></nav>
   <h4 class="lbl">Books</h4><div id="bookList" class="lbl"></div>
   <div class="sfoot">
     <button class="sitem" type="button" id="bkSave" title="Save session"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11l3 3v13H5z M8 4v5h7V4 M8 20v-6h8v6"/></svg><span>Save session</span></button>
@@ -364,33 +361,6 @@ body.claude-working main,body.claude-working .side,body.claude-working .tabbar{o
   <div id="exOut"></div>
 </section>
 
-<section id="v-record" hidden>
-  <div class="split rev">
-    <div class="card">
-      <h2>Record mode</h2>
-      <p class="hint">One question at a time. Answer out loud like you're telling a friend, then let Claude shape it into prose in your voice.</p>
-      <div class="row">
-        <label style="flex:1 1 14em">About<select id="rcCh"></select></label>
-        <button class="btn pri ai" id="rcGet">Get a question</button>
-      </div>
-      <div class="qbox"><label>Your question<textarea id="rcQ" rows="2" placeholder="Get a question, or type your own here"></textarea></label></div>
-      <label>Your answer<textarea id="rcT" rows="9" placeholder="Speak, type, or paste the transcript of a voice memo. Raw is fine."></textarea></label>
-      <div class="row"><button class="btn" id="mic" aria-pressed="false" hidden>Speak my answer</button><span id="micLive"></span></div>
-      <div class="row" style="margin-top:12px">
-        <button class="btn pri ai" id="rcShape">Shape into prose</button>
-        <button class="btn ai" id="rcFollow">Follow-up question</button>
-        <span class="load" id="rcLoad"></span>
-      </div>
-      <div id="rcOut"></div>
-      <p class="tip">Read the question aloud once, then look away and just talk. Two or three minutes on one question often becomes a full new section.</p>
-    </div>
-    <div class="card">
-      <h2>Recorded answers</h2>
-      <ol class="list" id="rcHist"></ol>
-    </div>
-  </div>
-</section>
-
 <section id="v-sources" hidden>
   <div class="grid2">
     <div class="card">
@@ -404,6 +374,11 @@ body.claude-working main,body.claude-working .side,body.claude-working .tabbar{o
       <form class="row" id="qForm"><input id="qIn" placeholder="Add a quote" style="flex:1 1 12em;margin:0" aria-label="Quote"><button class="btn">Add</button></form>
       <ul class="quotes" id="qList"></ul>
     </div>
+  </div>
+  <div class="card">
+    <div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Interview answers</h2><button class="btn sm pri" type="button" id="rcAsk">Interview me</button></div>
+    <p class="hint">Ask Claude to interview you: it asks one question at a time, you answer by voice or typing, and it shapes each answer into prose. Every answer is kept here and included in downloads.</p>
+    <div id="rcHist"></div>
   </div>
 </section>
 
@@ -435,7 +410,7 @@ body.claude-working main,body.claude-working .side,body.claude-working .tabbar{o
 </main>
 
 </div>
-<nav class="tabbar" id="tabbar" aria-label="Sections"><a class="tbtn" href="#book" data-v="book"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h10a3 3 0 0 1 3 3V20H8a3 3 0 0 1-3-3z M5 17a3 3 0 0 1 3-3h10"/></svg>Book</a><a class="tbtn" href="#chapters" data-v="chapters"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>Chapters</a><a class="tbtn" href="#record" data-v="record"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Record</a><a class="tbtn" href="#layout" data-v="layout"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>Layout</a><button class="tbtn" type="button" data-chat><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/></svg>Claude</button></nav>
+<nav class="tabbar" id="tabbar" aria-label="Sections"><a class="tbtn" href="#book" data-v="book"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h10a3 3 0 0 1 3 3V20H8a3 3 0 0 1-3-3z M5 17a3 3 0 0 1 3-3h10"/></svg>Book</a><a class="tbtn" href="#chapters" data-v="chapters"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>Chapters</a><a class="tbtn" href="#sources" data-v="sources"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h4v4c0 3-2 5-4 6M15 7h4v4c0 3-2 5-4 6"/></svg>Sources</a><a class="tbtn" href="#layout" data-v="layout"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>Layout</a><button class="tbtn" type="button" data-chat><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/></svg>Claude</button></nav>
 </div>
 <div id="scrim" hidden></div>
 <aside id="chat" hidden role="dialog" aria-label="Claude">
@@ -526,7 +501,7 @@ chapters:[
  {id:'c3',title:'Coming Home at Breakfast',text:'My children learned to whisper before they learned to read. I came home as they were leaving for school, and for years our family lived in the twenty minutes between my car and their bus.'}
 ],record:[],updated:0};
 
-let books=[structuredClone(SAMPLE)],cur='sample',mode='loading',selCh=null,ai=undefined,dl=downloads,dict=null;
+let books=[structuredClone(SAMPLE)],cur='sample',mode='loading',selCh=null,ai=undefined,dl=downloads;
 
 const book=()=>books.find(b=>b.id===cur)||books[0];
 const chap=id=>book().chapters.find(c=>c.id===id);
@@ -700,7 +675,7 @@ function renderGuide(){
    <div class="prompt"><b>Recording prompt</b>${esc(a.recording_prompt)}</div>
    <ol class="qs">${a.questions.map(q=>`<li>${esc(q.q)}${q.hint?`<small>${esc(q.hint)}</small>`:''}</li>`).join('')}</ol>
    <label>Your answer: write, or paste a voice-memo transcript<textarea rows="4" data-resp="${i}">${esc(a.response)}</textarea></label>
-   <div class="row"><button class="btn sm pri ai" data-shape="${i}">Shape into prose</button><button class="btn sm" data-rec="${i}">Answer in Record mode</button><span class="load" id="al${i}"></span></div>
+   <div class="row"><button class="btn sm pri ai" data-shape="${i}">Shape into prose</button><button class="btn sm" data-rec="${i}">Answer with Claude</button><span class="load" id="al${i}"></span></div>
    <div data-prose="${i}">${proseBlock(a.prose,c,'a'+i)}</div></article>`).join('')}
   <div class="row"><button class="btn" id="gCopy">Copy all questions</button><button class="btn" id="gDl" hidden>Download guide</button><button class="btn" id="gClear">Clear guide</button></div></div>`;
   $('#gDl').hidden=!dl;
@@ -713,7 +688,7 @@ $('#exOut').addEventListener('click',async e=>{
   if(t.id==='gCopy'){copy(guideText(g,(c?c.title:'Passage')+' — expansion guide'))}
   else if(t.id==='gDl'){saveFile(`${slug(book().title)}-${slug(c?c.title:'passage')}-guide.md`,'# '+guideText(g,(c?c.title:'Passage')+' — expansion guide'))}
   else if(t.id==='gClear'){confirmBox('Clear this expansion guide and its answers?',()=>{delete gHost().guide;save();renderHead();renderGuide()},'Clear')}
-  else if(t.dataset.rec!=null){const a=g.areas[+t.dataset.rec];$('#rcCh').value=c?c.id:'';$('#rcQ').value=a.recording_prompt;$('#rcT').value=a.response;$('#rcOut').innerHTML='';location.hash='record'}
+  else if(t.dataset.rec!=null){const a=g.areas[+t.dataset.rec];interview(`Interview me about "${a.title}"${c?` in the chapter "${c.title||'Untitled'}"`:''}. Start with this: ${a.recording_prompt}`)}
   else if(t.dataset.copy){copy(g.areas[+t.dataset.copy.slice(1)].prose)}
   else if(t.dataset.append){appendTo(c,g.areas[+t.dataset.append.slice(1)].prose)}
   else if(t.dataset.shape!=null){
@@ -736,64 +711,19 @@ function shapePrompt(q,t,c){
 }
 function appendTo(c,p){if(!c||!p)return;c.text=(c.text.trim()?c.text.trimEnd()+'\n\n':'')+p;save();renderHead();if($('#exCh').value===c.id&&location.hash==='#expand')$('#exText').value=c.text;toast('Added to “'+(c.title||'chapter')+'”')}
 
-/* ---------- record tab ---------- */
-let lastProse='';
-function renderRecord(){chOptions($('#rcCh'),'The whole book');renderHist()}
-function renderHist(){
+/* ---------- interview answers (Sources page; Claude records them from the chat) ---------- */
+function renderRecord(){
   const r=book().record;
-  $('#rcHist').innerHTML=r.length?r.slice().reverse().map(x=>`<li><button data-h="${esc(x.id)}"><span>${esc(x.q)}<small>${esc((chap(x.chapterId)||{}).title||'Whole book')} · ${new Date(x.at).toLocaleDateString()}</small></span></button></li>`).join(''):'<li class="empty">Answers you shape into prose are kept here.</li>';
+  $('#rcHist').innerHTML=r.length?r.slice().reverse().map(x=>{const c=chap(x.chapterId);return`<details><summary>${esc(x.q)}<small>${esc(c?c.title||'Untitled':'Whole book')} · ${new Date(x.at).toLocaleDateString()}</small></summary><div class="prose">${esc(x.prose)}</div>${x.transcript?`<details><summary><small>Your answer as spoken</small></summary><p class="raw">${esc(x.transcript)}</p></details>`:''}<div class="row" style="margin-top:10px"><button class="btn sm" data-rcopy="${esc(x.id)}">Copy</button>${c?`<button class="btn sm" data-radd="${esc(x.id)}">Add to end of “${esc(c.title||'chapter')}”</button>`:''}<button class="btn sm" data-rdel="${esc(x.id)}">Remove</button></div></details>`}).join(''):'<p class="empty">No interview answers yet.</p>';
 }
-$('#rcHist').onclick=e=>{const t=e.target.closest('[data-h]');if(!t)return;const x=book().record.find(r=>r.id===t.dataset.h);if(!x)return;$('#rcCh').value=x.chapterId||'';$('#rcQ').value=x.q;$('#rcT').value=x.transcript;lastProse=x.prose;showProse()};
-function showProse(){const c=chap($('#rcCh').value);$('#rcOut').innerHTML=proseBlock(lastProse,c,'r')}
-$('#rcOut').onclick=e=>{const t=e.target;if(t.dataset.copy)copy(lastProse);if(t.dataset.append)appendTo(chap($('#rcCh').value),lastProse)};
-$('#rcGet').onclick=async e=>{
-  const b=book(),c=chap($('#rcCh').value),btn=e.currentTarget,k=KINDS[b.kind]||KINDS.other;
-  const s=await getAI();if(!s)return;
-  busyBtn(btn,'#rcLoad',true,'Finding a question…');
-  const prev=b.record.slice(-15).map(r=>'- '+r.q).join('\n');
-  try{
-    const r=await s(`You are a developmental editor interviewing an author to draw out material for their book.\n\n${ctx(b)}\n${c?`\nCHAPTER IN FOCUS: "${c.title}"\n${c.text.slice(0,8000)}\n`:''}\nWrite ONE question for the author to answer out loud on a voice memo, for about three minutes${c?`, to deepen the chapter "${c.title}"`:''}. ${k.ask} Name the actual people, places, ideas or moments from the material above, and ask for a scene or concrete example rather than an opinion.${prev?`\nDon't repeat or closely echo these earlier questions:\n${prev}`:''}\nReturn only the question, in one to three sentences.`,{cache:false});
-    $('#rcQ').value=r.text.trim();$('#rcT').value='';$('#rcOut').innerHTML='';lastProse='';
-  }catch(err){$('#rcOut').innerHTML=`<p class="err">${esc(errText(err))}</p>`}
-  busyBtn(btn,'#rcLoad',false);
+$('#rcHist').onclick=e=>{
+  const t=e.target.closest('button');if(!t)return;const b=book(),id=t.dataset.rcopy||t.dataset.radd||t.dataset.rdel,x=b.record.find(r=>r.id===id);if(!x)return;
+  if(t.dataset.rcopy)copy(x.prose);
+  else if(t.dataset.radd)appendTo(chap(x.chapterId),x.prose);
+  else confirmBox('Remove this interview answer?',()=>{b.record=b.record.filter(r=>r!==x);save();renderHead();renderRecord()},'Remove');
 };
-$('#rcShape').onclick=async e=>{
-  const q=$('#rcQ').value.trim(),t=$('#rcT').value.trim(),c=chap($('#rcCh').value),btn=e.currentTarget;
-  if(!t){toast('Add your answer first');return}
-  const s=await getAI();if(!s)return;
-  busyBtn(btn,'#rcLoad',true,'Shaping into prose…');
-  try{
-    const r=await s(shapePrompt(q||'(open reflection)',t,c),{onText:({text})=>{$('#rcOut').innerHTML=`<div class="prose">${esc(text)}</div>`}});
-    lastProse=r.text.trim();showProse();
-    book().record.push({id:'r'+rid(),q:q||'Open reflection',chapterId:c?c.id:'',transcript:t,prose:lastProse,at:Date.now()});
-    save();renderHead();renderHist();
-  }catch(err){$('#rcOut').innerHTML=`<p class="err">${esc(errText(err))}</p>`}
-  busyBtn(btn,'#rcLoad',false);
-};
-$('#rcFollow').onclick=async e=>{
-  const q=$('#rcQ').value.trim(),t=$('#rcT').value.trim(),btn=e.currentTarget;
-  if(!t){toast('Add your answer first');return}
-  const s=await getAI();if(!s)return;
-  busyBtn(btn,'#rcLoad',true,'Going deeper…');
-  try{
-    const r=await s(`You are a developmental editor interviewing an author.\n\n${ctx(book())}\n\nThe author answered:\nQUESTION: ${q}\nANSWER: ${t}\n\nWrite ONE follow-up question that goes deeper into the most important thing they touched on but didn't fully unpack. Make it specific to what they actually said. One sentence. Return only the question.`,{cache:false});
-    $('#rcQ').value=r.text.trim();$('#rcT').value='';$('#rcOut').innerHTML='';lastProse='';toast('New follow-up question ready');
-  }catch(err){$('#rcOut').innerHTML=`<p class="err">${esc(errText(err))}</p>`}
-  busyBtn(btn,'#rcLoad',false);
-};
-$('#rcCh').onchange=()=>{if(lastProse)showProse()};
-
-/* dictation */
-(d=>{
-  if(!d)return;dict=d;const m=$('#mic');m.hidden=false;
-  d.onPartial(({text})=>{$('#micLive').textContent=text});
-  d.onFinal(({text})=>{const t=$('#rcT');t.value=(t.value&&!/\s$/.test(t.value)?t.value+' ':t.value)+text;$('#micLive').textContent=''});
-  d.onState(({state})=>{const on=state==='listening';m.setAttribute('aria-pressed',on);m.textContent=on?'Stop':'Speak my answer';if(!on)$('#micLive').textContent=''});
-  m.onclick=()=>{
-    if(m.getAttribute('aria-pressed')==='true'){d.stop().catch(()=>{});return}
-    d.start().catch(()=>toast('The microphone could not start. You can still type or paste.'));
-  };
-})(makeDictation());
+async function interview(msg){await openChat();sendChat(msg)}
+$('#rcAsk').onclick=()=>interview('Interview me about this book.');
 
 /* ---------- sources tab ---------- */
 function renderQuotes(){const q=book().quotes;$('#qList').innerHTML=q.length?q.map((x,i)=>`<li><span>${esc(x)}</span><button class="btn sm" data-qd="${i}">Remove</button></li>`).join(''):'<li class="empty" style="font-style:normal;font-family:inherit">No quotes yet.</li>'}
@@ -932,7 +862,7 @@ function md(t){
 function bubble(m){const d=document.createElement('div');d.className='msg '+m.role;
   if(m.role==='user'){d.textContent=m.text;if(m.files&&m.files.length)d.insertAdjacentHTML('beforeend','<div class="att">'+m.files.map(x=>'<span>📎 <b>'+esc(x)+'</b></span>').join('')+'</div>')}else d.innerHTML=md(m.text||'…');
   chatLog.append(d);chatLog.scrollTop=chatLog.scrollHeight;return d}
-const STARTERS=['Read my book and tell me what it needs most','Draft the next chapter in my voice','Suggest a chapter outline and add it','Tighten chapter 1 without losing any details'];
+const STARTERS=['Interview me about this book','Read my book and tell me what it needs most','Draft the next chapter in my voice','Suggest a chapter outline and add it','Tighten chapter 1 without losing any details'];
 function chatEmpty(){chatLog.innerHTML='<div class="chat-empty"><p class="hi">How can I help with this book?</p><p>Claude can outline, draft and rewrite chapters, research facts and fill in the details.</p><div class="starts">'+STARTERS.map(x=>'<button type="button" data-start="'+esc(x)+'">'+esc(x)+'</button>').join('')+'</div><div id="libBox"></div></div>';loadLibrary()}
 /* The book's library: chats saved with Save session, each with Claude's summary. */
 async function loadLibrary(){
@@ -1016,7 +946,7 @@ async function sendChat(text){
   chatDirty[b.id]=true;
   setWorking(false);
 }
-function openChat(){if(dict&&$('#mic').getAttribute('aria-pressed')==='true')dict.stop().catch(()=>{});closeDrawer();$('#chat').hidden=false;document.body.classList.add('chat-open');loadChat();if(!touch)setTimeout(()=>$('#chatIn').focus(),50)}
+function openChat(){closeDrawer();$('#chat').hidden=false;document.body.classList.add('chat-open');const p=loadChat();if(!touch)setTimeout(()=>$('#chatIn').focus(),50);return p}
 const touch=matchMedia('(pointer:coarse)').matches;
 document.querySelectorAll('[data-chat]').forEach(x=>x.onclick=openChat);
 /* The send arrow is active once there's a message or a file; the message box grows with the text. */
@@ -1239,7 +1169,8 @@ $('#lyPrint').onclick=async()=>{
 };
 
 /* ---------- routing ---------- */
-const VIEWS=['book','chapters','expand','record','sources','layout'];
+const VIEWS=['book','chapters','expand','sources','layout'];
+if(location.hash==='#record')history.replaceState(null,'','#sources');
 function route(){
   const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'chapters';
   VIEWS.forEach(n=>{$('#v-'+n).hidden=n!==v;document.querySelectorAll(`[data-v="${n}"]`).forEach(a=>{if(n===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')})});
