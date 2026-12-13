@@ -156,6 +156,21 @@ body.chat-open #askBtn{display:none}
 #chatIn{margin:0;min-height:72px;max-height:40vh}
 #chatSt{font-size:.85rem;color:var(--muted);min-height:1.2em}
 #chatSt.live{font-style:italic}
+.ico{width:44px;min-width:44px;padding:0;display:inline-grid;place-items:center}
+.ico svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#chatMic[aria-pressed=true]{animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--acc) 25%,transparent)}}
+#chatForm .tools{display:flex;align-items:center;gap:8px;flex:1;min-width:0}
+#chatSt{flex:1;min-width:0}
+#chatFiles,.msg .att{display:flex;flex-wrap:wrap;gap:6px}
+#chatFiles[hidden]{display:none}
+#chatFile{display:none}
+#chatFiles span,.msg .att span{display:inline-flex;align-items:center;gap:6px;max-width:100%;font-size:.8rem;padding:4px 6px 4px 12px;border-radius:999px;background:var(--bg);border:1px solid var(--line);color:var(--ink)}
+.msg .att{margin-top:8px}.msg .att span{padding:3px 10px;background:transparent;border-color:rgba(255,255,255,.35);color:inherit}
+#chatFiles b,.msg .att b{font-weight:400;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#chatFiles button{border:0;background:none;color:var(--muted);font:inherit;font-size:1rem;line-height:1;cursor:pointer;padding:2px 6px;border-radius:999px}
+#chatFiles button:hover{color:var(--ink)}
+#chat.drop::after{content:'Drop files to add them';position:absolute;inset:10px;display:grid;place-items:center;border:2px dashed var(--acc);border-radius:16px;background:color-mix(in srgb,var(--panel) 88%,transparent);color:var(--ink);font-size:1.1rem;pointer-events:none}
 body.claude-working main,body.claude-working .top .row,body.claude-working .tabs{opacity:.6}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -292,8 +307,10 @@ body.claude-working main,body.claude-working .top .row,body.claude-working .tabs
 <aside id="chat" hidden aria-label="Ask Claude">
   <header><div><h2>Ask Claude</h2><small id="chatBook"></small></div><div class="row"><button class="btn ghost sm" id="chatNew" type="button">New chat</button><button class="btn ghost sm" id="chatClose" type="button">Close</button></div></header>
   <div id="chatLog" aria-live="polite"></div>
-  <form id="chatForm"><label class="sr" for="chatIn">Message Claude</label><textarea id="chatIn" rows="3" placeholder="Ask Claude to outline, draft, rewrite, research or organize this book"></textarea>
-  <div class="row sb"><span id="chatSt"></span><div class="row"><button class="btn" id="chatMic" type="button" aria-pressed="false" hidden>Speak</button><button class="btn pri" id="chatSend">Send</button></div></div></form>
+  <form id="chatForm"><label class="sr" for="chatIn">Message Claude</label><div id="chatFiles" hidden aria-label="Attached files"></div>
+  <textarea id="chatIn" rows="3" placeholder="Ask Claude to outline, draft, rewrite, research or organize this book. Drag uploads into the chat."></textarea>
+  <input type="file" id="chatFile" multiple hidden accept="image/*,.pdf,.docx,.txt,.md,.markdown,.csv,.tsv,.json,.html,.htm,.xml,.rtf,.fountain,text/*">
+  <div class="row sb"><div class="tools"><button class="btn ico" id="chatAdd" type="button" aria-label="Add files" title="Add files"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button class="btn ico" id="chatMic" type="button" aria-pressed="false" aria-label="Speak" title="Speak" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><span id="chatSt"></span></div><button class="btn pri" id="chatSend">Send</button></div></form>
 </aside>
 <dialog id="dlg"><p id="dlgMsg"></p><div class="row" style="justify-content:flex-end"><button class="btn" value="no" id="dlgNo">Cancel</button><button class="btn pri" id="dlgYes">Delete</button></div></dialog>
 <div id="toast" role="status"></div>
@@ -674,7 +691,7 @@ function md(t){
     return'<p>'+ls.join('<br>')+'</p>'}).join('');
 }
 function bubble(m){const d=document.createElement('div');d.className='msg '+m.role;
-  if(m.role==='user')d.textContent=m.text;else d.innerHTML=md(m.text||'…')+(m.tools&&m.tools.length?'<div class="did">'+m.tools.map(x=>'<span>'+esc(x)+'</span>').join('')+'</div>':'');
+  if(m.role==='user'){d.textContent=m.text;if(m.files&&m.files.length)d.insertAdjacentHTML('beforeend','<div class="att">'+m.files.map(x=>'<span>📎 <b>'+esc(x)+'</b></span>').join('')+'</div>')}else d.innerHTML=md(m.text||'…')+(m.tools&&m.tools.length?'<div class="did">'+m.tools.map(x=>'<span>'+esc(x)+'</span>').join('')+'</div>':'');
   chatLog.append(d);chatLog.scrollTop=chatLog.scrollHeight;return d}
 const STARTERS=['Read my book and tell me what it needs most','Draft the next chapter in my voice','Suggest a chapter outline and add it','Tighten chapter 1 without losing any details'];
 function chatEmpty(){chatLog.innerHTML='<div class="chat-empty"><p>Claude can read and change this book: outline it, draft and rewrite chapters, research facts, and fill in the details. Try:</p>'+STARTERS.map(x=>'<button type="button" data-start="'+esc(x)+'">'+esc(x)+'</button>').join('')+'</div>'}
@@ -687,21 +704,23 @@ async function loadChat(){
   catch(e){chatLog.innerHTML='';chatEmpty()}
 }
 function viewing(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'chapters';const c=chap(selCh);return v+' tab'+(c&&(v==='chapters'||v==='expand')?', chapter "'+(c.title||'Untitled')+'" (id '+c.id+')':'')}
-function setWorking(on){chatBusy=on;document.body.classList.toggle('claude-working',on);['main','.top .row','.tabs'].forEach(q=>{const el=$(q);if(el)el.inert=on});$('#chatSend').disabled=on;$('#chatNew').disabled=on}
+function setWorking(on){chatBusy=on;document.body.classList.toggle('claude-working',on);['main','.top .row','.tabs'].forEach(q=>{const el=$(q);if(el)el.inert=on});$('#chatSend').disabled=on;$('#chatAdd').disabled=on;$('#chatNew').disabled=on}
 async function sendChat(text){
-  text=text.trim();if(!text||chatBusy)return;
+  text=text.trim();if((!text&&!upFiles.length)||chatBusy)return;
+  if(upReading){toast('Still reading your files…');return}
   chatMicStop();
   if(mode!=='db'){toast(MS.dbError||'Saving is off');return}
   if(!MS.ai){$('#chatSt').textContent='Claude isn\'t connected yet: add ANTHROPIC_API_KEY in Vercel.';return}
   const b=book();if(chatLog.querySelector('.chat-empty'))chatLog.innerHTML='';
-  bubble({role:'user',text});$('#chatIn').value='';
+  const files=upFiles;upFiles=[];renderUp();
+  bubble({role:'user',text,files:files.map(x=>x.name)});$('#chatIn').value='';
   setWorking(true);$('#chatSt').textContent='Saving the book…';
   const reply={role:'assistant',text:'',tools:[]};const el=bubble(reply);
   try{
     await flush(b);renderHead();
     $('#chatSt').textContent='Claude is thinking…';
     let err=null;
-    await lines(BASE+'/chat',{id:b.id,message:text,viewing:viewing()},e=>{
+    await lines(BASE+'/chat',{id:b.id,message:text,viewing:viewing(),files:files.map(({name,kind,type,data})=>({name,kind,type,data}))},e=>{
       if(e.t==='text'){reply.text+=e.d;$('#chatSt').textContent='Claude is writing…'}
       else if(e.t==='tool'){reply.tools.push(e.label);$('#chatSt').textContent=e.label+'…'}
       else if(e.t==='status')$('#chatSt').textContent=e.label;
@@ -721,6 +740,71 @@ $('#chatIn').onkeydown=e=>{if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){e.prevent
 chatLog.onclick=e=>{const t=e.target.closest('[data-start]');if(t)sendChat(t.dataset.start)};
 $('#chatNew').onclick=()=>confirmBox('Start a new chat? The book stays as it is; only this conversation is cleared.',async()=>{try{if(!book().sample)await post(BASE+'/api',{action:'clear',id:book().id});chatEmpty()}catch(e){toast('Not cleared: '+(e.message||''))}},'New chat');
 
+/* Uploads: the + button, drag and drop, or paste. Files are read here, then sent with the next message.
+   Pictures are shrunk first; PDFs up to about 3 MB; Word (.docx) and text files are sent as text. */
+let upFiles=[],upReading=0;const UP_MAX=3_600_000;
+const upSize=()=>upFiles.reduce((n,x)=>n+x.data.length,0);
+function renderUp(){const el=$('#chatFiles');el.hidden=!upFiles.length;
+  el.innerHTML=upFiles.map((x,i)=>'<span><b>'+esc(x.name)+'</b><button type="button" data-up="'+i+'" aria-label="Remove '+esc(x.name)+'">×</button></span>').join('')}
+$('#chatFiles').onclick=e=>{const i=e.target.closest('[data-up]');if(i){upFiles.splice(+i.dataset.up,1);renderUp()}};
+const b64=buf=>{const u=new Uint8Array(buf);let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)};
+async function shrinkImage(f){
+  const bmp=await createImageBitmap(f);const k=Math.min(1,1568/Math.max(bmp.width,bmp.height));
+  const c=document.createElement('canvas');c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);
+  const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(bmp,0,0,c.width,c.height);
+  const bl=await new Promise(r=>c.toBlob(r,'image/jpeg',.85));return b64(await bl.arrayBuffer());
+}
+/* The text of a Word file: unzip word/document.xml (the browser inflates it) and read its paragraphs. */
+async function docxText(f){
+  const u=new Uint8Array(await f.arrayBuffer()),v=new DataView(u.buffer),td=new TextDecoder();
+  let e=u.length-22;while(e>=0&&v.getUint32(e,true)!==0x06054b50)e--;if(e<0)throw 0;
+  let p=v.getUint32(e+16,true);
+  for(let n=v.getUint16(e+10,true);n>0;n--){
+    const nl=v.getUint16(p+28,true),xl=v.getUint16(p+30,true),cl=v.getUint16(p+32,true);
+    if(td.decode(u.subarray(p+46,p+46+nl))==='word/document.xml'){
+      const off=v.getUint32(p+42,true),start=off+30+v.getUint16(off+26,true)+v.getUint16(off+28,true);
+      const data=u.subarray(start,start+v.getUint32(p+20,true));
+      const raw=v.getUint16(p+10,true)===0?data:new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
+      const x=new DOMParser().parseFromString(td.decode(raw),'application/xml'),W='http://schemas.openxmlformats.org/wordprocessingml/2006/main';
+      return[...x.getElementsByTagNameNS(W,'p')].map(q=>[...q.getElementsByTagNameNS(W,'*')].map(t=>t.localName==='t'?t.textContent:t.localName==='tab'?'\t':t.localName==='br'?'\n':'').join('')).join('\n');
+    }
+    p+=46+nl+xl+cl;
+  }
+  throw 0;
+}
+const TEXTY=/\.(txt|md|markdown|csv|tsv|json|html?|xml|rtf|fountain)$/i;
+async function readUpload(f){
+  const name=f.name||'pasted picture';
+  if(/^image\//.test(f.type)){try{return{name,kind:'image',type:'image/jpeg',data:await shrinkImage(f)}}catch(e){throw name+': this picture type can\'t be read here. Try a JPG or PNG.'}}
+  if(f.type==='application/pdf'||/\.pdf$/i.test(name)){if(f.size>2_600_000)throw name+' is too big (PDFs up to about 2.5 MB). Try a smaller part of it.';return{name,kind:'pdf',data:b64(await f.arrayBuffer())}}
+  if(/\.docx$/i.test(name)){try{return{name,kind:'text',data:await docxText(f)}}catch(e){throw name+' couldn\'t be read. Save it as PDF and try again.'}}
+  if(/\.doc$/i.test(name))throw name+' is an old Word file. Save it as .docx or PDF and try again.';
+  if(f.type.startsWith('text/')||TEXTY.test(name))return{name,kind:'text',data:await f.text()};
+  throw name+' isn\'t a file Claude can read. Use pictures, PDFs, Word or text files.';
+}
+async function addUploads(list){
+  list=[...list];if(!list.length)return;
+  if(upFiles.length+list.length>10){toast('Up to 10 files at a time');list=list.slice(0,Math.max(0,10-upFiles.length))}
+  upReading++;$('#chatSt').textContent='Reading files…';
+  for(const f of list){
+    try{const x=await readUpload(f);
+      if(x.kind==='text'&&x.data.length>600000){x.data=x.data.slice(0,600000);toast(x.name+' is long: only the first part is sent.')}
+      if(upSize()+x.data.length>UP_MAX){toast(x.name+' doesn\'t fit with the others. Send these first.');continue}
+      upFiles.push(x);renderUp()}
+    catch(e){toast(typeof e==='string'?e:'A file couldn\'t be read.')}
+  }
+  upReading--;if(!upReading&&$('#chatSt').textContent==='Reading files…')$('#chatSt').textContent='';
+}
+$('#chatAdd').onclick=()=>{if(!chatBusy)$('#chatFile').click()};
+$('#chatFile').onchange=e=>{addUploads(e.target.files);e.target.value=''};
+$('#chatIn').addEventListener('paste',e=>{const fs=e.clipboardData&&e.clipboardData.files;if(fs&&fs.length){e.preventDefault();addUploads(fs)}});
+(c=>{const hasFiles=e=>e.dataTransfer&&[...e.dataTransfer.types].includes('Files');
+  c.addEventListener('dragover',e=>{if(!hasFiles(e))return;e.preventDefault();c.classList.add('drop')});
+  c.addEventListener('dragleave',e=>{if(!c.contains(e.relatedTarget))c.classList.remove('drop')});
+  c.addEventListener('drop',e=>{if(!hasFiles(e))return;e.preventDefault();c.classList.remove('drop');if(!chatBusy)addUploads(e.dataTransfer.files)});
+})($('#chat'));
+['dragover','drop'].forEach(t=>addEventListener(t,e=>{if(e.dataTransfer&&[...e.dataTransfer.types].includes('Files')&&!e.defaultPrevented)e.preventDefault()}));
+
 /* Speak to the chat: the browser turns speech into text in the message box. */
 let chatMicStop=()=>{};
 (d=>{
@@ -729,7 +813,7 @@ let chatMicStop=()=>{};
   chatMicStop=()=>{if(listening)d.stop().catch(()=>{})};
   d.onPartial(({text})=>{st.classList.add('live');st.textContent=text||'Listening…'});
   d.onFinal(({text})=>{if(!text)return;inp.value=(inp.value&&!/\s$/.test(inp.value)?inp.value+' ':inp.value)+text;st.textContent='Listening…'});
-  d.onState(({state})=>{listening=state==='listening';m.setAttribute('aria-pressed',listening);m.textContent=listening?'Stop':'Speak';
+  d.onState(({state})=>{listening=state==='listening';m.setAttribute('aria-pressed',listening);m.title=listening?'Stop listening':'Speak';m.setAttribute('aria-label',m.title);
     if(listening){st.classList.add('live');st.textContent='Listening…'}else if(st.classList.contains('live')){st.classList.remove('live');st.textContent=''}});
   m.onclick=()=>{
     if(listening){d.stop().catch(()=>{});return}
