@@ -407,6 +407,72 @@ body.is-resizing .side,body.is-resizing .dock{transition:none}
 #chatFiles span,.msg .att span{display:inline-flex;align-items:center;gap:6px;max-width:100%;font-size:.8rem;padding:4px 6px 4px 12px;border-radius:999px;background:var(--bg);border:1px solid var(--line);color:var(--ink)}
 .msg .att{margin-top:8px}.msg .att span{padding:3px 10px;background:var(--panel)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* Pages list (left sidebar): covers pinned, the rest drag to reorder */
+#pgList{list-style:none;margin:0;padding:0}
+#pgList li{display:flex;align-items:center;border-radius:9px}
+#pgList .sitem{min-height:34px;font-size:.88rem;flex:1;min-width:0}
+#pgList .sitem span{overflow:hidden;text-overflow:ellipsis}
+#pgList li[draggable=true] .sitem{cursor:grab}
+#pgList li.over{box-shadow:inset 0 2px var(--acc)}#pgList li.dragging{opacity:.45}
+#pgList li.off .sitem span{color:var(--muted);text-decoration:line-through}
+#pgList .pg-eye{width:28px;height:28px;opacity:0}
+#pgList li:hover .pg-eye,#pgList .pg-eye:focus-visible,#pgList li.off .pg-eye{opacity:1}
+#pgList .pg-eye svg{width:16px;height:16px}
+#pgList .pin small{margin-left:auto}
+.shell.collapsed #pgList .pg-eye{display:none}
+/* Contents, front matter and copyright pages */
+.pgb .toc-h{font-size:var(--h1);font-weight:400;text-align:center;margin:calc(var(--ph)*.08) 0 1.4em}
+.pgb .toc-e{display:flex;align-items:baseline;gap:.35em;margin:0 0 .45em;cursor:pointer}
+.pgb .toc-c{flex:none;min-width:1.6em}
+.pgb .toc-t{flex:0 1 auto}
+.pgb .toc-d{flex:1 1 1em;min-width:1em;border-bottom:1px dotted currentColor;transform:translateY(-.3em)}
+.pgb .toc-n{flex:none;font-variant-numeric:lining-nums tabular-nums}
+.pg.fm .pgb{padding-top:calc(var(--ph)*.12)}
+.pg.fm p{text-indent:0;text-align:left;margin:0 0 .8em}
+.pg p[data-ph]:empty::before{content:attr(data-ph);color:var(--muted);font-style:italic}
+@media print{.pg p[data-ph]:empty::before{content:none}}
+/* Covers: uploaded (picture or PDF) or a text cover made from the book details */
+.cv-midnight{--cv-bg:var(--midnight);--cv-ink:var(--white);--cv-acc:var(--rogue-cherry)}
+.cv-clay{--cv-bg:var(--clay-light);--cv-ink:var(--midnight);--cv-acc:var(--rogue-cherry)}
+.cv-cherry{--cv-bg:var(--rogue-cherry);--cv-ink:var(--white);--cv-acc:var(--midnight)}
+.cv-azure{--cv-bg:var(--tidal-azure);--cv-ink:var(--white);--cv-acc:var(--midnight)}
+.cv-pine{--cv-bg:var(--iron-pine);--cv-ink:var(--white);--cv-acc:var(--clay)}
+.pg.cover{cursor:pointer}
+.cv-p{position:absolute;inset:0;overflow:hidden;background:var(--cv-bg);color:var(--cv-ink);font-family:var(--ff)}
+.cv-p img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cv-p .cv-in{position:absolute;inset:var(--cv-safe,.5in);display:flex;flex-direction:column}
+.cv-front .cv-in{justify-content:center;text-align:center}
+.cv-front .cv-t{font-size:calc(var(--h1)*1.9);line-height:1.08;overflow-wrap:anywhere}
+.cv-front .cv-rule{width:1.1in;height:3px;background:var(--cv-acc);margin:.32in auto}
+.cv-front .cv-s{font-style:italic;font-size:calc(var(--h2)*1.15);line-height:1.3}
+.cv-front .cv-a{margin-top:auto;font-size:var(--h2);letter-spacing:.16em;text-transform:uppercase}
+.cv-back .cv-in{gap:.8em;font-size:calc(var(--fs)*1.05);line-height:1.45}
+.cv-back .cv-a{margin-top:auto;font-size:calc(var(--fs)*.9);letter-spacing:.14em;text-transform:uppercase}
+.cv-back p{margin:0}
+.cv-bar{position:absolute;right:var(--cv-safe,.5in);bottom:var(--cv-safe,.5in);width:2in;height:1.2in;border:1px dashed currentColor;opacity:.55;display:grid;place-items:center;font:500 7pt Saira,sans-serif;letter-spacing:.1em;text-transform:uppercase}
+.cv-load{position:absolute;inset:0;display:grid;place-items:center;font:500 10pt Saira,sans-serif;color:var(--cv-ink)}
+.cvw{position:relative;display:grid;background:var(--cv-bg);color:var(--cv-ink);transform-origin:0 0;overflow:hidden}
+.cvw>div{position:relative;overflow:hidden}
+.cvw .cv-sp{display:flex;align-items:center;justify-content:center;background:var(--cv-bg);color:var(--cv-ink);font-family:var(--ff)}
+.cvw .cv-sp span{writing-mode:vertical-rl;white-space:nowrap;font-size:var(--sp-fs,10pt);letter-spacing:.06em;display:flex;gap:1.4em;overflow:hidden}
+.cvw .cv-sp b{font-weight:600}
+.cvw>img.cv-full{position:absolute;inset:0;width:100%;height:100%;object-fit:fill}
+.cvw .cv-g{position:absolute;top:0;bottom:0;border-left:1px dashed var(--tidal-azure);pointer-events:none}
+.cvw .cv-gh{position:absolute;left:0;right:0;border-top:1px dashed var(--tidal-azure);pointer-events:none}
+.cv-cap{font-size:.86rem;color:var(--muted);text-align:center;margin:8px 0 -10px}
+.cvbox{margin:6px 0 14px;overflow:hidden;border-radius:6px;box-shadow:0 1px 6px rgba(28,32,38,.2)}
+@media print{.cvw .cv-g,.cvw .cv-gh,.cv-bar{display:none}}
+.cov .cv-file{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 14px}
+.cov .cv-file b{font-weight:600;color:var(--ink);min-width:5.5em}
+.cov .cv-file span{flex:1;min-width:8em;color:var(--muted);font-size:.88rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cov .cv-file label.btn{display:inline-flex;align-items:center;margin:0;color:var(--ink)}
+.cov h4{font-size:1rem;font-weight:600;margin:18px 0 10px}
+.cov input[type=file],#spCustom[hidden]{display:none!important}
+.cov input[type=number]{display:block;width:100%}
+.sp-out{background:var(--bg);border-radius:10px;padding:12px 14px;margin:4px 0 12px;font-size:.92rem;line-height:1.55}
+.sp-out b{font-size:1.15rem;font-weight:600}
+.sp-out .warn{color:var(--acc)}
 </style>
 </head>
 <body>
@@ -416,6 +482,7 @@ body.is-resizing .side,body.is-resizing .dock{transition:none}
   <button class="sitem new" type="button" id="bkNew" title="New book"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>New book</span></button>
   <div id="lblocks" class="lbl">
   <section class="blk" data-blk="books"><h4 class="blk-t" draggable="true" role="button" tabindex="0" aria-expanded="true" title="Click to fold. Drag to move."><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 10l4 4 4-4"/></svg><span>Books</span></h4><div class="blk-b"><div id="bookList"></div></div></section>
+  <section class="blk" data-blk="pages"><h4 class="blk-t" draggable="true" role="button" tabindex="0" aria-expanded="true" title="Click to fold. Drag to move."><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 10l4 4 4-4"/></svg><span>Pages</span></h4><div class="blk-b"><ol id="pgList" aria-label="Book pages, in order"></ol></div></section>
   <section class="blk" data-blk="outline"><h4 class="blk-t" draggable="true" role="button" tabindex="0" aria-expanded="true" title="Click to fold. Drag to move."><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 10l4 4 4-4"/></svg><span>Outline</span></h4><div class="blk-b"><ol id="outline" aria-label="Chapters"></ol><button class="sitem" type="button" id="chAdd" title="Add chapter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Add chapter</span></button></div></section>
   </div>
   <nav class="snav" aria-label="Panels"><button class="sitem" type="button" data-pane="details" aria-pressed="false" title="Details"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h10a3 3 0 0 1 3 3V20H8a3 3 0 0 1-3-3z M5 17a3 3 0 0 1 3-3h10"/></svg><span>Details</span></button><button class="sitem" type="button" data-pane="sources" aria-pressed="false" title="Sources"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h4v4c0 3-2 5-4 6M15 7h4v4c0 3-2 5-4 6"/></svg><span>Sources</span></button><button class="sitem" type="button" data-pane="expand" aria-pressed="false" title="Expand"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v6M9 6l3-3 3 3M12 21v-6M9 18l3 3 3-3M4 12h16"/></svg><span>Expand</span></button><button class="sitem" type="button" data-pane="claude" aria-pressed="false" title="Claude"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/></svg><span>Claude</span></button></nav>
@@ -538,6 +605,24 @@ body.is-resizing .side,body.is-resizing .dock{transition:none}
       <label class="ck"><input type="checkbox" id="lyRecto"> Start chapters on a right-hand page</label>
       <p class="hint" style="margin-top:10px">Opens the print window at the trim size, with the fonts built in: choose Save as PDF. Margins suit Amazon KDP paperbacks without bleed; the inside margin grows with the page count.</p>
     </div></div></section>
+<section class="blk" data-blk="cover"><h3 class="blk-t" draggable="true" role="button" tabindex="0" aria-expanded="true" title="Click to fold. Drag to move."><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 10l4 4 4-4"/></svg><span>Cover and spine</span></h3><div class="blk-b"><div class="cov lay">
+      <div class="cv-file"><b>Front cover</b><span id="cvName-front"></span><label class="btn sm">Upload<input type="file" accept="application/pdf,image/jpeg,image/png,.pdf,.jpg,.jpeg,.png" data-up="front" hidden></label><button class="btn sm" type="button" data-rm="front" hidden>Remove</button></div>
+      <div class="cv-file"><b>Back cover</b><span id="cvName-back"></span><label class="btn sm">Upload<input type="file" accept="application/pdf,image/jpeg,image/png,.pdf,.jpg,.jpeg,.png" data-up="back" hidden></label><button class="btn sm" type="button" data-rm="back" hidden>Remove</button></div>
+      <p class="hint" style="margin:-4px 0 14px">PDF, JPG or PNG, saved in Drive under “Manuscript covers”. A PDF uses its first page. One wide file with back, spine and front together also works: upload it as the front cover. With no upload, a text cover is made from the title, subtitle and author.</p>
+      <label>Back cover text<textarea id="cvBlurb" rows="5" placeholder="A few lines about the book. Left blank, “What it’s about” from Book details is used."></textarea></label>
+      <label>Text cover colour<select id="cvTheme"></select></label>
+      <h4>Spine calculator</h4>
+      <label>Paper<select id="spPaper"></select></label>
+      <div class="ly2" id="spCustom" hidden>
+        <label>Paper thickness<input type="number" id="spThick" min="0" step="any"></label>
+        <label>Measured in<select id="spUnit"><option value="ppi">Pages per inch (PPI)</option><option value="pt">pt per sheet (1/1000 in)</option><option value="in">inches per sheet</option><option value="mm">mm per sheet</option><option value="um">microns per sheet</option></select></label>
+      </div>
+      <label>Page count<input type="number" id="spPages" min="2" step="1" placeholder="From Print view"></label>
+      <div class="sp-out" id="spOut" aria-live="polite"></div>
+      <div class="cvbox" id="cvPrev" title="Back · spine · front, with bleed. Blue dashes: trim and spine folds (not printed)."></div>
+      <div class="row"><button class="btn sm pri" id="cvPrint" type="button">Cover PDF</button><button class="btn sm" id="cvShow" type="button">See in Print view</button></div>
+      <p class="hint" style="margin-top:10px">Cover PDF prints back, spine and front as one sheet at full size with 0.125" bleed on every side, the way Amazon KDP and most printers ask for it. The book's Print-ready PDF holds the inside pages only.</p>
+    </div></div></section>
 </div></div>
 </aside>
 </div>
@@ -639,7 +724,7 @@ chapters:[
 let books=[structuredClone(SAMPLE)],cur='sample',mode='loading',selCh=null,ai=undefined,dl=downloads,printMode=false,pane=null;
 
 const book=()=>books.find(b=>b.id===cur)||books[0];
-const chap=id=>book().chapters.find(c=>c.id===id);
+const chap=id=>id==='_fm'||id==='_cp'?pseudoChap(id):book().chapters.find(c=>c.id===id);
 const blank=()=>({id:'b'+rid(),title:'Untitled book',subtitle:'',author:'',kind:'nonfiction',audience:'',premise:'',voice:'',themes:'',facts:'',sources:'',quotes:[],chapters:[],record:[],updated:Date.now()});
 
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2200)}
@@ -648,7 +733,7 @@ function setSt(t){$('#saveSt').textContent=t;$('#mSt').textContent=t}
 /* ---------- saving ---------- */
 const timers={},busy={},again={},unsaved=new Set(),chatDirty={};
 function save(b=book()){
-  b.updated=Date.now();unsaved.add(b.id);if(b===book())scheduleLayout();
+  b.updated=Date.now();unsaved.add(b.id);if(b===book()){scheduleLayout();if(!$('#pane').hidden&&dockView==='book'){clearTimeout(save.cv);save.cv=setTimeout(renderCover,500)}}
   if(b.sample){b.sample=false;}
   if(mode==='loading'){setSt('Unsaved changes…');return}
   if(mode==='off'){setSt(MS.dbError);return}
@@ -760,7 +845,7 @@ function renderDoc(){
   scrollTo(0,y);
   renderOutline();
 }
-function renderOutline(){
+function renderOutline(){renderPageList();
   const b=book();
   $('#outline').innerHTML=b.chapters.map((c,i)=>`<li draggable="true" data-id="${esc(c.id)}"><button type="button" class="sitem" data-go="${esc(c.id)}" title="${esc(c.title||'Untitled')}"${c.id===selCh?' aria-current="true"':''}><b>${i+1}</b><span>${esc(c.title||'Untitled')}</span><small>${fmt(wc(c.text))}</small></button></li>`).join('');
 }
@@ -1272,9 +1357,9 @@ function shownText(line){const l=String(line||'').trim();let m;if((m=l.match(/^#
 const CE=(()=>{try{const d=document.createElement('div');d.contentEditable='plaintext-only';return d.contentEditable==='plaintext-only'?'plaintext-only':'true'}catch(e){return'true'}})();
 function paginate(b,L,T,g){
   const box=document.createElement('div');box.className='ly-measure';box.style.cssText=layVars(L,T,g);document.body.append(box);
-  const pages=[];let pg,body,chapter='';
+  const pages=[];let pg,body,chapter='',cont='',pgKey='';
   const mk=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
-  const newPage=(kind='')=>{const n=pages.length+1;pg=mk('div','pg '+(n%2?'r':'v')+(kind?' '+kind:''));pg.dataset.ch=chapter;body=mk('div','pgb');pg.append(body);box.append(pg);pages.push(pg);return pg};
+  const newPage=(kind=cont)=>{const n=pages.length+1;pg=mk('div','pg '+(n%2?'r':'v')+(kind?' '+kind:''));pg.dataset.ch=chapter;pg.dataset.k=pgKey;body=mk('div','pgb');pg.append(body);box.append(pg);pages.push(pg);return pg};
   const fits=()=>body.scrollHeight<=body.clientHeight+1;
   // A subheading left alone at the bottom of a page goes over with the text after it.
   const carry=()=>{const last=body.lastElementChild;if(last&&/^H[23]$/.test(last.tagName)&&body.children.length>1){last.remove();newPage();body.append(last)}else newPage()};
@@ -1288,21 +1373,33 @@ function paginate(b,L,T,g){
     if(lo===0){el.remove();if(!body.children.length){body.append(ed(mk('p',cls,text),meta));return}carry();return para(text,cls,meta)}
     el.textContent=w.slice(0,lo).join(' ');el.classList.add('ly-brk');newPage();para(w.slice(lo).join(' '),'cont',meta);
   };
-  // Title page and copyright page
-  newPage('front title');
-  body.append(mk('div','t-title',b.title||'Untitled book'));if(b.subtitle)body.append(mk('div','t-sub',b.subtitle));if(b.author)body.append(mk('div','t-auth',b.author));
-  newPage('front copy');const yr=new Date().getFullYear();
-  [`Copyright © ${yr} ${b.author||'the author'}. All rights reserved.`,'No part of this book may be reproduced in any form or by any means without written permission from the author, except for brief quotations in reviews.',`First edition ${yr}`].forEach(t=>body.append(mk('p','',t)));
-  b.chapters.forEach((c,i)=>{
-    chapter=c.title||'Untitled chapter';
-    if(L.recto&&pages.length%2===1)newPage('blank');
-    newPage('open');const ch=mk('div','ch');ch.append(mk('small','','Chapter '+(i+1)),ed(mk('h1','',chapter),{c:c.id}));body.append(ch);
-    for(const k of chapterBlocks(c.text)){
-      if(k.t==='p')para(k.x,k.first?'first':'',{c:c.id,i:k.ln});
-      else if(k.t==='scene')head(mk('div','scene','* * *'));
-      else head(ed(mk(k.t,'',k.x),{c:c.id,i:k.ln}));
-    }
-  });
+  // The pages before and after the chapters, in the order set in the sidebar's Pages list.
+  const toc=[],chStart={};
+  const free=(id,ph)=>{const blocks=chapterBlocks(pseudoChap(id).text);
+    if(!blocks.length){body.append(ed(mk('p','',''),{c:id,i:0}));body.lastChild.dataset.ph=ph;return}
+    for(const k of blocks){if(k.t==='p')para(k.x,'',{c:id,i:k.ln});else if(k.t==='scene')head(mk('div','scene','* * *'));else head(ed(mk(k.t,'',k.x),{c:id,i:k.ln}))}};
+  for(const key of pageOrder(L).filter(k=>k==='chapters'||!(L.off||[]).includes(k))){
+    pgKey=key;chapter='';
+    if(key==='title'){cont='front title';newPage('front title');
+      body.append(mk('div','t-title',b.title||'Untitled book'));if(b.subtitle)body.append(mk('div','t-sub',b.subtitle));if(b.author)body.append(mk('div','t-auth',b.author))}
+    else if(key==='copy'){cont='front copy';newPage('front copy');free('_cp','Copyright notice')}
+    else if(key==='fm'){cont='front fm';newPage('front fm');free('_fm','Dedication, epigraph, foreword … click to write')}
+    else if(key==='toc'){cont='front toc';newPage('front toc');body.append(mk('h1','toc-h','Contents'));
+      b.chapters.forEach((c,i)=>{const e=mk('div','toc-e');e.dataset.go=c.id;e.append(mk('span','toc-c',String(i+1)),mk('span','toc-t',c.title||'Untitled chapter'),mk('span','toc-d'),mk('span','toc-n','000'));head(e);toc.push(e)})}
+    else{cont='';
+      b.chapters.forEach((c,i)=>{
+        chapter=c.title||'Untitled chapter';
+        if(L.recto&&pages.length%2===1)newPage('blank');
+        newPage('open');pg.dataset.cid=c.id;chStart[c.id]=pages.length;const ch=mk('div','ch');ch.append(mk('small','','Chapter '+(i+1)),ed(mk('h1','',chapter),{c:c.id}));body.append(ch);
+        for(const k of chapterBlocks(c.text)){
+          if(k.t==='p')para(k.x,k.first?'first':'',{c:c.id,i:k.ln});
+          else if(k.t==='scene')head(mk('div','scene','* * *'));
+          else head(ed(mk(k.t,'',k.x),{c:c.id,i:k.ln}));
+        }
+      })}
+  }
+  // Contents: each chapter's first page, as its folio shows it.
+  toc.forEach(e=>{e.querySelector('.toc-n').textContent=chStart[e.dataset.go]||''});
   if(pages.length%2)newPage('blank'); // printers need an even page count
   const run=b.author||b.title||'';
   pages.forEach((p,i)=>{if(/front|blank/.test(p.className))return;
@@ -1322,18 +1419,25 @@ async function renderLayout(){
   if(gutter(pages.length)!==g){g=gutter(pages.length);pages=paginate(b,L,T,g)} // the margin changed with the page count
   if(run!==layRun)return;
   layCount[b.id]=pages.length;layPages=pages;$('#lyPages').style.cssText=layVars(L,T,g);
-  showPages();if(keep)putCaret(keep);
+  showPages();if(keep)putCaret(keep);renderCover();if(goWanted){const k=goWanted;goWanted=null;goPage(k)}
   $('#lyCount').textContent=`${pages.length} pages · ${T.w}" × ${T.h}" · ${L.font} ${L.body} pt`;
   $('#lySt').textContent=`Updated ${new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit',second:'2-digit'})} · ${Math.round(performance.now()-t0)} ms`;
 }
 function showPages(){
-  const L=lay(),T=TRIMS[L.trim]||TRIMS['6x9'],view=$('#lyPages'),spread=$('#lySpread').checked&&view.clientWidth>=560;
+  const L=lay(),T=TRIMS[L.trim]||TRIMS['6x9'],view=$('#lyPages');if(!view.clientWidth)return;const spread=$('#lySpread').checked&&view.clientWidth>=560;
   const pw=T.w*96,ph=T.h*96,s=Math.min(1,(view.clientWidth-8)/(spread?pw*2+2:pw));
   const wrap=p=>{const w=document.createElement('div');w.className='pgw'+(p?'':' empty');w.style.width=pw*s+'px';w.style.height=ph*s+'px';if(p){p.style.transform=`scale(${s})`;w.append(p)}return w};
-  const rows=[];
+  const rows=[],front=coverPage('front'),back=coverPage('back');
+  rows.push(spread?[null,front]:[front]);
   if(spread){rows.push([null,layPages[0]]);for(let i=1;i<layPages.length;i+=2)rows.push([layPages[i],layPages[i+1]||null])}
   else layPages.forEach(p=>rows.push([p]));
-  view.replaceChildren(...rows.map(r=>{const d=document.createElement('div');d.className='spread';r.forEach(p=>d.append(wrap(p)));return d}));
+  rows.push(spread?[back,null]:[back]);
+  const out=rows.map(r=>{const d=document.createElement('div');d.className='spread';r.forEach(p=>d.append(wrap(p)));return d});
+  // The whole cover as it prints: back, spine and front on one sheet.
+  const cap=document.createElement('p');cap.className='cv-cap';cap.id='fullCover';cap.textContent='Full cover: back · spine · front, with bleed';
+  const full=coverWrap(true),fw=parseFloat(full.dataset.w)*96,fh=parseFloat(full.dataset.h)*96,fs=Math.min(1,(view.clientWidth-8)/fw);
+  full.style.transform=`scale(${fs})`;const fb=document.createElement('div');fb.className='pgw';fb.style.width=fw*fs+'px';fb.style.height=fh*fs+'px';fb.append(full);
+  view.replaceChildren(...out,cap,fb);
 }
 $('#lyPrint').onclick=async()=>{
   await renderLayout();if(!layPages.length)return;
@@ -1347,8 +1451,191 @@ $('#lyPrint').onclick=async()=>{
   addEventListener('afterprint',done);setTimeout(()=>window.print(),50);
 };
 
+/* ---------- book pages: order, front matter, copyright, contents ---------- */
+const PAGES={title:'Inside cover (title page)',fm:'Front matter',copy:'Copyright',toc:'Contents',chapters:'Chapters'};
+const PAGE_DEF=['title','fm','copy','toc','chapters'];
+const PG_ICON={front:'<rect x="5" y="3" width="14" height="18" rx="1.5"/><path d="M9 8h6M9 11h6"/>',back:'<rect x="5" y="3" width="14" height="18" rx="1.5"/><path d="M8 14h8M8 17h5"/>',title:'<rect x="5" y="3" width="14" height="18" rx="1.5"/><path d="M9 10h6M10 13h4"/>',fm:'<rect x="5" y="3" width="14" height="18" rx="1.5"/><path d="M9 8h6M9 11h6M9 14h3"/>',copy:'<circle cx="12" cy="12" r="8"/><path d="M14.5 9.5a3.5 3.5 0 1 0 0 5"/>',toc:'<path d="M5 6h10M5 12h10M5 18h10M19 6h0M19 12h0M19 18h0"/>',chapters:'<path d="M5 4.5h10a3 3 0 0 1 3 3V20H8a3 3 0 0 1-3-3z M5 17a3 3 0 0 1 3-3h10"/>'};
+const EYE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.6"/></svg>';
+const EYE_OFF='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.5-6.5 9.5-6.5c2 0 3.7.7 5.1 1.7M21.5 12s-3.5 6.5-9.5 6.5c-2 0-3.7-.7-5.1-1.7M4 20L20 4"/></svg>';
+function pageOrder(L=lay()){const o=(Array.isArray(L.pages)?L.pages:[]).filter((k,i,a)=>PAGES[k]&&a.indexOf(k)===i);PAGE_DEF.forEach(k=>{if(!o.includes(k))o.splice(Math.min(PAGE_DEF.indexOf(k),o.length),0,k)});return o}
+const defCopy=b=>{const yr=new Date().getFullYear();return[`Copyright © ${yr} ${b.author||'the author'}. All rights reserved.`,'No part of this book may be reproduced in any form or by any means without written permission from the author, except for brief quotations in reviews.',`First edition ${yr}`].join('\n')};
+// The front matter and copyright pages are edited on the printed pages like a chapter's text.
+function pseudoChap(id){const b=book(),k=id==='_fm'?'fm':'copyText';
+  return{id,title:'',get text(){const v=(b.layout||{})[k];return typeof v==='string'?v:(id==='_cp'?defCopy(b):'')},set text(v){b.layout={...(b.layout||{}),[k]:v}}}}
+function renderPageList(){
+  const L=lay(),off=L.off||[],n=book().chapters.length;
+  const item=(k,label,extra='')=>`<svg viewBox="0 0 24 24" aria-hidden="true">${PG_ICON[k]}</svg><span>${esc(label)}</span>${extra}`;
+  $('#pgList').innerHTML=`<li class="pin" data-k="front"><button type="button" class="sitem" data-pg="front" title="Front cover (stays first)">${item('front','Front cover','<small>first</small>')}</button></li>`
+    +pageOrder(L).map(k=>{const isOff=off.includes(k),ch=k==='chapters';
+      return`<li draggable="true" data-k="${k}"${isOff?' class="off"':''}><button type="button" class="sitem" data-pg="${k}" title="${esc(PAGES[k])}. Drag to move.">${item(k,ch?`${PAGES[k]} (${n})`:PAGES[k])}</button>${ch?'':`<button type="button" class="ibtn pg-eye" data-eye="${k}" aria-pressed="${!isOff}" title="${isOff?'Put this page back in the book':'Leave this page out of the book'}" aria-label="${isOff?'Include':'Leave out'} ${esc(PAGES[k])}">${isOff?EYE_OFF:EYE}</button>`}</li>`}).join('')
+    +`<li class="pin" data-k="back"><button type="button" class="sitem" data-pg="back" title="Back cover (stays last)">${item('back','Back cover','<small>last</small>')}</button></li>`;
+}
+function setPages(order){const b=book();b.layout={...(b.layout||{}),pages:order};save(b);renderPageList()}
+let pgDrag=null,goWanted=null;
+const pgClear=()=>$('#pgList').querySelectorAll('.over,.dragging').forEach(x=>x.classList.remove('over','dragging'));
+$('#pgList').addEventListener('dragstart',e=>{const li=e.target.closest&&e.target.closest('li[draggable]');if(!li)return;pgDrag=li.dataset.k;e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',pgDrag);li.classList.add('dragging');e.stopPropagation()});
+$('#pgList').addEventListener('dragover',e=>{if(!pgDrag)return;const li=e.target.closest('li');if(!li||li.dataset.k==='front')return;e.preventDefault();$('#pgList').querySelectorAll('.over').forEach(x=>x.classList.remove('over'));if(li.dataset.k!==pgDrag)li.classList.add('over')});
+$('#pgList').addEventListener('drop',e=>{if(!pgDrag)return;e.preventDefault();const li=$('#pgList').querySelector('li.over'),k=pgDrag;pgDrag=null;pgClear();if(!li)return;
+  const o=pageOrder().filter(x=>x!==k),at=li.dataset.k==='back'?o.length:o.indexOf(li.dataset.k);o.splice(at,0,k);setPages(o);toast(PAGES[k]+' moved')});
+$('#pgList').addEventListener('dragend',()=>{pgDrag=null;pgClear()});
+$('#pgList').addEventListener('click',e=>{
+  const eye=e.target.closest('[data-eye]');
+  if(eye){const k=eye.dataset.eye,b=book(),off=(lay().off||[]).filter(x=>x!==k);if(!(lay().off||[]).includes(k))off.push(k);b.layout={...(b.layout||{}),off};save(b);renderPageList();toast(PAGES[k]+(off.includes(k)?' left out of the book':' put back in the book'));return}
+  const t=e.target.closest('[data-pg]');if(!t)return;closeDrawer();
+  if(t.dataset.pg==='front'||t.dataset.pg==='back')openPane('cover');
+  if(printMode&&layPages.length)goPage(t.dataset.pg);else{goWanted=t.dataset.pg;setPrint(true)}
+});
+// Scroll the print view to a page from the Pages list (or a chapter from the contents page).
+function goPage(k){
+  const v=$('#lyPages');let el;if(k==='full'){const f=$('#fullCover');if(f)scrollTo({top:f.getBoundingClientRect().top+scrollY-90,behavior:'smooth'});return}
+  if(k==='front'||k==='back')el=v.querySelector('.pg.cover.cv-'+k);
+  else if(k==='chapters')el=v.querySelector('.pg[data-cid]');
+  else if(k.startsWith('ch:'))el=[...v.querySelectorAll('.pg[data-cid]')].find(p=>p.dataset.cid===k.slice(3));
+  else el=v.querySelector(`.pg[data-k="${k}"]`);
+  if(!el){if(PAGES[k]&&(lay().off||[]).includes(k))toast(PAGES[k]+' is left out: click the eye in Pages to put it back');return}
+  const w=el.closest('.pgw')||el;scrollTo({top:w.getBoundingClientRect().top+scrollY-90,behavior:'smooth'});
+  w.animate([{outline:'3px solid var(--tidal-azure)'},{outline:'3px solid transparent'}],{duration:1400});
+}
+$('#lyPages').addEventListener('click',e=>{
+  const t=e.target.closest('.toc-e');if(t){goPage('ch:'+t.dataset.go);return}
+  if(e.target.closest('.pg.cover,.cvw'))openPane('cover');
+});
+
+/* ---------- covers and spine ---------- */
+// Paper thickness per page (inches), from Amazon KDP's spine formula.
+const PAPERS={'kdp-white':['Amazon KDP · black ink, white paper',0.002252],'kdp-cream':['Amazon KDP · black ink, cream paper',0.0025],'kdp-std':['Amazon KDP · standard colour, white paper',0.002252],'kdp-prem':['Amazon KDP · premium colour, white paper',0.002347],custom:['Other printer · enter the paper thickness',0]};
+const THEMES={midnight:'Midnight',clay:'Clay',cherry:'Rogue Cherry',azure:'Tidal Azure',pine:'Iron Pine'};
+const BLEED=0.125;
+const cvOf=()=>{const L=lay();return{front:L.cvFront||null,back:L.cvBack||null,theme:THEMES[L.cvTheme]?L.cvTheme:'midnight',blurb:L.cvBlurb||'',paper:PAPERS[L.paper]?L.paper:'kdp-white',thick:L.spThick||'',unit:L.spUnit||'ppi',pages:L.spPages||null}};
+function setCv(k,v){const b=book();b.layout={...(b.layout||{}),[k]:v};save(b);refreshCovers()}
+// Inside pages for the spine: the number typed in, or the count from Print view.
+const spinePages=()=>{const c=cvOf(),n=+c.pages||layPages.length||layCount[book().id]||0;return n%2?n+1:n};
+function perPage(){const c=cvOf();if(c.paper!=='custom')return PAPERS[c.paper][1];const t=parseFloat(c.thick);if(!(t>0))return 0;
+  return{ppi:1/t,pt:t/1000/2,in:t/2,mm:t/25.4/2,um:t/25400/2}[c.unit]||0}
+function spine(){const n=spinePages(),pp=perPage(),T=TRIMS[lay().trim]||TRIMS['6x9'],w=n*pp;
+  return{n,pp,w,T,W:2*T.w+w+2*BLEED,H:T.h+2*BLEED,text:n>=80&&w>=0.2}}
+const fmtIn=v=>(Math.round(v*1000)/1000).toFixed(3).replace(/0+$/,'').replace(/\.$/,'');
+// Uploaded covers: fetched once from Drive; a PDF's first page is drawn as a picture at print size.
+const cvImg={};let pdfjsLib=null;
+async function pdfToImage(blob){
+  if(!pdfjsLib){pdfjsLib=await import('/vendor/pdfjs-4.10.38.min.mjs');pdfjsLib.GlobalWorkerOptions.workerSrc='/vendor/pdfjs-4.10.38.worker.min.mjs'}
+  const doc=await pdfjsLib.getDocument({data:new Uint8Array(await blob.arrayBuffer())}).promise,pg=await doc.getPage(1),v1=pg.getViewport({scale:1});
+  const sc=Math.min(6,4200/Math.max(v1.width,v1.height)),vp=pg.getViewport({scale:sc}),c=document.createElement('canvas');c.width=Math.round(vp.width);c.height=Math.round(vp.height);
+  await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;doc.destroy();
+  return await new Promise(r=>c.toBlob(r,'image/jpeg',.93));
+}
+function cvLoad(f){
+  if(!f)return Promise.resolve(null);if(cvImg[f.id])return cvImg[f.id].p;const o=cvImg[f.id]={url:null,wide:false};
+  o.p=(async()=>{
+    const r=await driveApi('download-url',{id:f.id,inline:true}),res=await fetch(r.url);if(!res.ok)throw new Error('The cover file could not be opened');
+    let blob=await res.blob();if(/pdf/i.test(f.mime||'')||/\.pdf$/i.test(f.name||''))blob=await pdfToImage(blob);
+    o.url=URL.createObjectURL(blob);const im=new Image();im.src=o.url;await im.decode().catch(()=>{});o.wide=im.naturalWidth/im.naturalHeight>1.15;
+  })().catch(e=>{o.err=e.message||'Could not load the cover'}).finally(()=>refreshCovers());
+  return o.p;
+}
+const driveApi=(action,body)=>post('/apps/drive/api',{action,...body});
+const mkE=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
+// One side of the cover. pos: which part of a wide (back+spine+front) picture to show.
+function coverSide(side,safe){
+  const c=cvOf(),b=book(),p=mkE('div','cv-p cv-'+side);p.style.setProperty('--cv-safe',safe+'in');
+  const front=c.front&&cvImg[c.front.id],own=c[side]&&cvImg[c[side].id];
+  let img=null;
+  if(side==='front'&&c.front){img=front;if(front&&front.url&&front.wide)p.dataset.wide='right'}
+  else if(side==='back'&&c.back)img=own;
+  else if(side==='back'&&front&&front.url&&front.wide){img=front;p.dataset.wide='left'}
+  if(c[side]&&!img){cvLoad(c[side]);p.append(mkE('div','cv-load','Loading cover…'));return p}
+  if(img){
+    if(img.url){const i=mkE('img');i.src=img.url;i.alt='';if(p.dataset.wide)i.style.objectPosition=p.dataset.wide+' center';p.append(i);return p}
+    p.append(mkE('div','cv-load',img.err||'Loading cover…'));return p;
+  }
+  const inn=mkE('div','cv-in');
+  if(side==='front'){inn.append(mkE('div','cv-t',b.title||'Untitled book'));inn.append(mkE('div','cv-rule'));if(b.subtitle)inn.append(mkE('div','cv-s',b.subtitle));inn.append(mkE('div','cv-a',b.author||''))}
+  else{const t=(c.blurb||b.premise||'').trim();String(t).split(/\n+/).filter(Boolean).forEach(x=>inn.append(mkE('p','',x)));if(b.author)inn.append(mkE('div','cv-a',b.author));p.append(mkE('div','cv-bar','Barcode area'))}
+  p.prepend(inn);return p;
+}
+// The front or back cover as a page at trim size, for the print view.
+function coverPage(side){
+  const L=lay(),T=TRIMS[L.trim]||TRIMS['6x9'],pg=mkE('div','pg cover cv-'+side+' '+'cv-'+cvOf().theme);
+  pg.style.cssText=layVars(L,T,0.75);pg.append(coverSide(side,0.5));pg.title=(side==='front'?'Front':'Back')+' cover: click for cover settings';return pg;
+}
+// Back, spine and front on one sheet. bleed: add the 0.125" printers trim off.
+function coverWrap(guides){
+  const L=lay(),c=cvOf(),b=book(),s=spine(),T=s.T,sw=Math.max(s.w,0.0001),bl=BLEED;
+  const w=mkE('div','cvw cv-'+c.theme);w.style.cssText=layVars(L,T,0.75)+`;width:${s.W}in;height:${s.H}in;grid-template-columns:${T.w+bl}in ${sw}in ${T.w+bl}in`;
+  w.dataset.w=s.W;w.dataset.h=s.H;
+  const fr=c.front&&cvImg[c.front.id];
+  if(fr&&fr.url&&fr.wide&&!c.back){const i=mkE('img','cv-full');i.src=fr.url;i.alt='';w.append(i)}
+  else{
+    const back=mkE('div'),sp=mkE('div','cv-sp'),front=mkE('div');
+    back.append(coverSide('back',bl+0.5));front.append(coverSide('front',bl+0.5));
+    if(s.text){const t=mkE('span');t.style.setProperty('--sp-fs',Math.min(11,Math.max(6,s.w*72*.5))+'pt');t.append(mkE('b','',b.title||'Untitled book'));if(b.author)t.append(mkE('span','',b.author));sp.append(t)}
+    w.append(back,sp,front);
+  }
+  if(guides){[bl,T.w+bl,T.w+bl+s.w,s.W-bl].forEach(x=>{const g=mkE('div','cv-g');g.style.left=x+'in';w.append(g)});[bl,s.H-bl].forEach(y=>{const g=mkE('div','cv-gh');g.style.top=y+'in';w.append(g)})}
+  return w;
+}
+function renderCover(){
+  if(!$('#spOut'))return;const c=cvOf(),s=spine();
+  ['front','back'].forEach(k=>{const f=c[k],img=f&&cvImg[f.id];$('#cvName-'+k).textContent=f?f.name+(img&&img.err?' (could not load)':''):'Text cover';$(`[data-rm="${k}"]`).hidden=!f});
+  if(document.activeElement!==$('#cvBlurb'))$('#cvBlurb').value=c.blurb;
+  $('#cvTheme').innerHTML=Object.entries(THEMES).map(([k,v])=>`<option value="${k}"${k===c.theme?' selected':''}>${v}</option>`).join('');
+  $('#spPaper').innerHTML=Object.entries(PAPERS).map(([k,v])=>`<option value="${k}"${k===c.paper?' selected':''}>${v[0]}</option>`).join('');
+  $('#spCustom').hidden=c.paper!=='custom';$('#spUnit').value=c.unit;if(document.activeElement!==$('#spThick'))$('#spThick').value=c.thick;
+  if(document.activeElement!==$('#spPages'))$('#spPages').value=c.pages||'';$('#spPages').placeholder=layPages.length?`${layPages.length} (from Print view)`:'From Print view';
+  const lines=[];
+  if(!s.n)lines.push('Open Print view once, or type the page count, to work out the spine.');
+  else if(!s.pp)lines.push('Enter the paper thickness from your printer.');
+  else{
+    lines.push(`Spine width <b>${fmtIn(s.w)}"</b> · ${(s.w*25.4).toFixed(2)} mm`);
+    lines.push(`${s.n} pages × ${fmtIn(s.pp*10000)/10000||s.pp}" per page · ${Math.round(1/s.pp)} pages per inch`);
+    lines.push(`Full cover with bleed: <b>${fmtIn(s.W)}" × ${fmtIn(s.H)}"</b> (${(s.W*25.4).toFixed(1)} × ${(s.H*25.4).toFixed(1)} mm)`);
+    lines.push(s.text?'Spine text: title and author fit on the spine.':'<span class="warn">Spine too thin for text (needs 80 pages or more): it is left plain.</span>');
+    if(s.n<24)lines.push('<span class="warn">Amazon KDP paperbacks need at least 24 pages.</span>');
+  }
+  $('#spOut').innerHTML=lines.join('<br>');
+  const box=$('#cvPrev'),wr=coverWrap(true),avail=box.clientWidth||380,sc=avail/(s.W*96);
+  wr.style.transform=`scale(${sc})`;box.style.height=s.H*96*sc+'px';box.replaceChildren(wr);
+}
+function refreshCovers(){renderCover();if(printMode&&layPages.length)showPages()}
+$('#cvTheme').onchange=e=>setCv('cvTheme',e.target.value);
+$('#cvBlurb').oninput=e=>{const b=book();b.layout={...(b.layout||{}),cvBlurb:e.target.value};save(b);clearTimeout(refreshCovers.t);refreshCovers.t=setTimeout(refreshCovers,400)};
+$('#spPaper').onchange=e=>setCv('paper',e.target.value);
+$('#spUnit').onchange=e=>setCv('spUnit',e.target.value);
+$('#spThick').oninput=e=>setCv('spThick',e.target.value);
+$('#spPages').oninput=e=>{const v=parseInt(e.target.value,10);setCv('spPages',v>0?v:null)};
+document.querySelectorAll('[data-rm]').forEach(x=>x.onclick=()=>{const k=x.dataset.rm;setCv(k==='front'?'cvFront':'cvBack',null);toast('Cover removed from the book (the file stays in Drive)')});
+document.querySelectorAll('[data-up]').forEach(inp=>inp.onchange=async()=>{
+  const f=inp.files[0],side=inp.dataset.up;inp.value='';if(!f)return;
+  if(!/^(application\/pdf|image\/(jpeg|png))$/.test(f.type)&&!/\.(pdf|jpe?g|png)$/i.test(f.name))return toast('Use a PDF, JPG or PNG');
+  if(f.size>50*1024*1024)return toast('Files can be up to 50 MB');
+  if(mode!=='db')return toast('Covers can be uploaded once the book can be saved');
+  const name=$('#cvName-'+side);name.textContent='Uploading…';
+  try{
+    const folder=await post(BASE+'/api',{action:'coverFolder'});
+    const type=f.type||(/\.pdf$/i.test(f.name)?'application/pdf':/\.png$/i.test(f.name)?'image/png':'image/jpeg');
+    const up=await driveApi('upload-url',{parent:folder.id,name:f.name,type,size:f.size});
+    const form=new FormData();form.append('cacheControl','3600');form.append('',f);
+    const put=await fetch(up.uploadUrl,{method:'PUT',headers:{'x-upsert':'false'},body:form});if(!put.ok)throw new Error("The upload didn't go through");
+    await driveApi('commit',{id:up.id,path:up.path,parent:folder.id,name:f.name,type,size:f.size});
+    setCv(side==='front'?'cvFront':'cvBack',{id:up.id,name:f.name,mime:type});toast((side==='front'?'Front':'Back')+' cover added');
+  }catch(e){toast(e.message||'Upload failed');renderCover()}
+});
+$('#cvShow').onclick=()=>{if(printMode&&layPages.length){$('#fullCover').scrollIntoView({behavior:'smooth',block:'start'})}else{goWanted='full';setPrint(true)}};
+$('#cvPrint').onclick=async()=>{
+  if(!layPages.length&&!cvOf().pages)await renderLayout();
+  const c=cvOf();await Promise.all([cvLoad(c.front),cvLoad(c.back)]);
+  const s=spine();if(!s.pp)return toast('Enter the paper thickness first');
+  let css=$('#printSize');if(!css){css=document.createElement('style');css.id='printSize';document.head.append(css)}
+  css.textContent=`@page{size:${s.W}in ${s.H}in;margin:0}`;
+  const root=document.createElement('div');root.id='printRoot';root.append(coverWrap(false));
+  await Promise.all([...root.querySelectorAll('img')].map(i=>i.decode().catch(()=>{})));
+  document.body.append(root);document.body.classList.add('printing');
+  const done=()=>{document.body.classList.remove('printing');root.remove();removeEventListener('afterprint',done)};
+  addEventListener('afterprint',done);setTimeout(()=>window.print(),50);
+};
+
 /* ---------- sidebars: folding sections, drag to reorder, drag the edge to resize (like the Studio builder) ---------- */
-const UI={lw:264,rw:440,rwide:false,lo:['books','outline'],lc:[],ro:['details','sources','expand','print'],rc:[],so_details:[],sc_details:[],so_sources:[],sc_sources:[]};
+const UI={lw:264,rw:440,rwide:false,lo:['books','pages','outline'],lc:[],ro:['details','sources','expand','print','cover'],rc:[],so_details:[],sc_details:[],so_sources:[],sc_sources:[]};
 try{const u=JSON.parse(localStorage.getItem('ms-ui')||'{}');for(const k in UI)if(k in u&&typeof u[k]===typeof UI[k])UI[k]=u[k]}catch(e){}
 const saveUI=()=>{try{localStorage.setItem('ms-ui',JSON.stringify(UI))}catch(e){}};
 const LMIN=200,LMAX=480,RMIN=340,RMAX=900;
@@ -1356,6 +1643,8 @@ function applyW(){const st=document.documentElement.style;st.setProperty('--side
 applyW();addEventListener('resize',applyW);
 function setupBlocks(host,ordK,shutK){
   const blks=()=>[...host.querySelectorAll(':scope>.blk')];
+  // A section added since the order was saved goes in after the one it follows on the page.
+  const ids=blks().map(b=>b.dataset.blk);ids.forEach((id,i)=>{if(UI[ordK].includes(id))return;const prev=ids.slice(0,i).reverse().find(x=>UI[ordK].includes(x));UI[ordK].splice(prev?UI[ordK].indexOf(prev)+1:0,0,id)});
   UI[ordK].forEach(id=>{const x=blks().find(b=>b.dataset.blk===id);if(x)host.append(x)});
   const shut=(b,on)=>{b.classList.toggle('is-closed',on);b.querySelector('.blk-t').setAttribute('aria-expanded',!on)};
   blks().forEach(b=>shut(b,UI[shutK].includes(b.dataset.blk)));
@@ -1411,6 +1700,7 @@ function openPane(n){
   if(dockView==='claude')chatMicStop();
   showDock('book');pane=n;
   if(n==='expand'&&selCh){$('#exCh').value=selCh;loadExpand()}
+  if(n==='cover'){if(!layPages.length)renderLayout();requestAnimationFrame(renderCover)}
   const b=RB.open(n);markPanes();
   if(b){requestAnimationFrame(()=>{$('#bookView').scrollTop=b.offsetTop-$('#bookView').offsetTop;b.classList.add('flash');setTimeout(()=>b.classList.remove('flash'),900)})}
 }
@@ -1581,7 +1871,7 @@ function placeAi(after){
 }
 $('#aiRep').onclick=()=>placeAi(false);$('#aiIns').onclick=()=>placeAi(true);
 
-function renderAll(){renderHead();renderBook();renderDoc();renderExpand();renderRecord();renderQuotes();renderLayoutCtl();scheduleLayout()}
+function renderAll(){renderPageList();renderCover();renderHead();renderBook();renderDoc();renderExpand();renderRecord();renderQuotes();renderLayoutCtl();scheduleLayout()}
 boot();
 getAI();
 }

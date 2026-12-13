@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getCrmMember, getServerSupabase } from "@/lib/supabase-server";
 import { chatForDisplay } from "@/lib/manuscript-ai";
 import { listSessions, missingTable, NO_TABLE, saveSession } from "@/lib/manuscript-sessions";
+import { ensureFolder } from "@/lib/drive";
 
 // Manuscript studio's saving (supabase/manuscript.sql). One POST per call, { action, ... }:
 //   save   { book }  → saves the whole book (not its Claude chat)
@@ -12,6 +13,8 @@ import { listSessions, missingTable, NO_TABLE, saveSession } from "@/lib/manuscr
 //   saveSession { id, auto? } → saves the open chat to the book's library, with Claude's summary
 //                       (auto: the every-minute auto-save, no summary, skipped if nothing changed)
 //   sessions    { id } → the book's library: saved sessions, newest first (no transcripts)
+//   coverFolder {}     → the Drive folder "Manuscript covers" (made if missing); cover files are
+//                       then sent with Drive's own upload-url / commit / download-url (app/apps/drive/api)
 // Only CRM members get past the check, and Row Level Security lets each one reach only their own books.
 export const dynamic = "force-dynamic";
 export const maxDuration = 300; // saveSession waits for Claude's summary
@@ -38,6 +41,11 @@ export async function POST(request: Request) {
       { onConflict: "user_id,id" },
     );
     return error ? fail(error.message, 500) : NextResponse.json({ ok: true });
+  }
+
+  if (b.action === "coverFolder") {
+    try { return NextResponse.json({ id: await ensureFolder(supabase, "Manuscript covers") }); }
+    catch (e) { return fail(e instanceof Error ? e.message : "Couldn't make the covers folder", 500); }
   }
 
   const id = typeof b.id === "string" && ID.test(b.id) ? b.id : null;
