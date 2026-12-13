@@ -1,9 +1,10 @@
 import type Anthropic from "@anthropic-ai/sdk";
 import { getCrmMember, getServerSupabase } from "@/lib/supabase-server";
-import { attachmentBlocks, chat, friendly, type Book } from "@/lib/manuscript-ai";
+import { attachmentBlocks, chat, currentSession, friendly, readStore, titleFrom, type Book } from "@/lib/manuscript-ai";
 import { loadFile } from "@/lib/manuscript-files";
 
-// The "Ask Claude" panel. POST { id, message, viewing?, files? (Drive ids from ../api attach) } → one JSON object per line:
+// The "Ask Claude" panel. POST { id, session?, message, viewing?, files? (Drive ids from ../api attach) }
+// It continues the book's open conversation (or `session`, one of its saved conversations). → one JSON object per line:
 //   { t: "text", d }     Claude's reply as it writes
 //   { t: "tool", label } something Claude did ("Wrote chapter 2. The 4 a.m. Hour")
 //   { t: "book", book }  the book after Claude's changes (only if it changed)
@@ -32,7 +33,10 @@ export async function POST(request: Request) {
   book.chapters = Array.isArray(book.chapters) ? book.chapters : [];
   book.quotes = Array.isArray(book.quotes) ? book.quotes : [];
   book.record = Array.isArray(book.record) ? book.record : [];
-  const history = (Array.isArray(row.chat) ? row.chat : []) as Anthropic.Beta.BetaMessageParam[];
+  const store = readStore(row.chat);
+  if (typeof b.session === "string" && store.sessions.some((x) => x.id === b.session)) store.current = b.session;
+  const session = currentSession(store);
+  const history = session.messages as Anthropic.Beta.BetaMessageParam[];
   const words = viewing ? `[Author is viewing: ${viewing}]\n${text}` : text;
   const load = (fileId: string) => loadFile(supabase, fileId);
 
@@ -51,8 +55,11 @@ export async function POST(request: Request) {
         }
         const r = await chat(history, book, message, send, load);
         if (r.changed) book.updated = Date.now();
+        if (!history.length) session.title = titleFrom(text);
+        session.messages = r.history;
+        session.updated = Date.now();
         const { error: saveError } = await supabase.from("manuscript_books")
-          .update({ chat: r.history, ...(r.changed ? { data: book, title: String(book.title ?? "").slice(0, 300) } : {}) })
+          .update({ chat: store, ...(r.changed ? { data: book, title: String(book.title ?? "").slice(0, 300) } : {}) })
           .eq("id", id);
         if (saveError) throw new Error(saveError.message);
         if (r.changed) send({ t: "book", book });

@@ -1,14 +1,16 @@
 import { NextResponse } from "next/server";
 import { getCrmMember, getServerSupabase } from "@/lib/supabase-server";
-import { chatForDisplay } from "@/lib/manuscript-ai";
+import { deleteSession, newSession, readStore, storeForPage } from "@/lib/manuscript-ai";
 import { DRIVE_BUCKET, MAX_FILE, UUID, cleanName, ensureFolder } from "@/lib/drive";
 import { FOLDER, MAX_PDF, kindOf } from "@/lib/manuscript-files";
 
 // Manuscript studio's saving (supabase/manuscript.sql). One POST per call, { action, ... }:
 //   save   { book }  → saves the whole book (not its Claude chat)
 //   delete { id }    → deletes the book and its chat
-//   chat   { id }    → the Claude conversation about this book, as the page shows it
-//   clear  { id }    → starts a new conversation (the book stays as it is)
+//   chat   { id, session? } → the book's saved Claude conversations, and the open one's messages
+//                             (session: open that conversation instead)
+//   new-chat    { id }          → starts a new conversation; the earlier ones stay saved
+//   delete-chat { id, session } → deletes one conversation (the book stays as it is)
 //   upload-url { name, size }              → a one-time link to send a file straight to Supabase
 //   attach     { file, path, name, type, size } → records it in Drive's "Manuscript" folder; returns its id for the chat
 // Files the chat takes: Word (.docx), PDF, and text or transcripts (.txt, .md, .vtt, .srt).
@@ -75,14 +77,17 @@ export async function POST(request: Request) {
     const { error } = await books().delete().eq("id", id);
     return error ? fail(error.message, 500) : NextResponse.json({ ok: true });
   }
-  if (b.action === "chat") {
+  if (b.action === "chat" || b.action === "new-chat" || b.action === "delete-chat") {
     const { data, error } = await books().select("chat").eq("id", id).maybeSingle();
     if (error) return fail(error.message, 500);
-    return NextResponse.json({ messages: chatForDisplay(Array.isArray(data?.chat) ? data.chat : []) });
-  }
-  if (b.action === "clear") {
-    const { error } = await books().update({ chat: [] }).eq("id", id);
-    return error ? fail(error.message, 500) : NextResponse.json({ ok: true });
+    if (!data) return NextResponse.json(storeForPage(readStore([]))); // not saved yet: nothing to show
+    const st = readStore(data.chat);
+    const session = typeof b.session === "string" ? b.session : "";
+    if (b.action === "chat" && st.sessions.some((x) => x.id === session)) st.current = session;
+    if (b.action === "new-chat") newSession(st);
+    if (b.action === "delete-chat") deleteSession(st, session);
+    const { error: saveError } = await books().update({ chat: st }).eq("id", id);
+    return saveError ? fail(saveError.message, 500) : NextResponse.json(storeForPage(st));
   }
   return fail("Unknown action");
 }
