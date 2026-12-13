@@ -155,6 +155,7 @@ body.chat-open #askBtn{display:none}
 #chat header .row{flex-wrap:nowrap;gap:6px}#chat header .btn{white-space:nowrap}#chat header>div:first-child{min-width:0}
 @media(max-width:480px){#chat header{padding-left:14px;padding-right:12px}#chat header h2{font-size:1.15rem;white-space:nowrap}#chat header .btn.sm{padding:0 10px;font-size:.8rem}}
 .dlg-note{color:var(--muted);font-size:.9rem;margin-top:0}
+.btn.pri:disabled{opacity:.45;cursor:not-allowed}
 .dl-opts{display:grid;gap:8px;margin:4px 0 16px}.dl-opts .btn{width:100%}
 #libBox h3{font-size:1rem;margin:22px 0 4px;color:var(--ink)}
 #libBox details{border-top:1px solid var(--line);padding:8px 0}
@@ -322,6 +323,7 @@ body.claude-working main,body.claude-working .top .row,body.claude-working .tabs
   <input type="file" id="chatFile" multiple hidden accept="image/*,.pdf,.docx,.txt,.md,.markdown,.csv,.tsv,.json,.html,.htm,.xml,.rtf,.fountain,text/*">
   <div class="row sb"><div class="tools"><button class="btn ico" id="chatAdd" type="button" aria-label="Add files" title="Add files"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button class="btn ico" id="chatMic" type="button" aria-pressed="false" aria-label="Speak" title="Speak" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><span id="chatSt"></span></div><button class="btn pri" id="chatSend">Send</button></div></form>
 </aside>
+<dialog id="delDlg" aria-labelledby="delHead"><form id="delForm" method="dialog"><p id="delHead"></p><p class="dlg-note">This deletes its chapters, expansion guides, recorded answers, Claude chat and saved sessions from the database. It can't be undone. Download a copy first if you might want it.</p><label for="delIn">Type <b>DELETE</b> to confirm</label><input id="delIn" autocomplete="off" autocapitalize="characters" spellcheck="false"><div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn" id="delNo" type="button">Cancel</button><button class="btn pri" id="delYes" type="submit" disabled>Delete book</button></div></form></dialog>
 <dialog id="dlDlg" aria-labelledby="dlHead"><p id="dlHead">Download this book as</p><div class="dl-opts"><button class="btn" type="button" data-fmt="docx">Word (.docx)</button><button class="btn" type="button" data-fmt="pdf">PDF</button><button class="btn" type="button" data-fmt="md">Markdown (.md)</button></div><div class="row" style="justify-content:flex-end"><button class="btn" id="dlCancel" type="button">Cancel</button></div></dialog>
 <dialog id="clearDlg"><p>Would you like to back up this session to this book?</p><p class="dlg-note">It's saved to the book's library with a short summary, so Claude can look back at it later.</p><div class="row" style="justify-content:flex-end"><button class="btn" id="clrCancel" type="button">Cancel</button><button class="btn" id="clrNo" type="button">No, clear chat</button><button class="btn pri" id="clrYes" type="button">Yes</button></div></dialog>
 <dialog id="dlg"><p id="dlgMsg"></p><div class="row" style="justify-content:flex-end"><button class="btn" value="no" id="dlgNo">Cancel</button><button class="btn pri" id="dlgYes">Delete</button></div></dialog>
@@ -434,6 +436,8 @@ async function write(b){
 /* Saves now (before Claude works on the book), waiting for a save already under way. */
 async function flush(b){clearTimeout(timers[b.id]);while(busy[b.id])await new Promise(r=>setTimeout(r,100));b.sample=false;await write(b)}
 async function removeBook(id){
+  // Stop any save still waiting for this book, so it can't put the book back.
+  clearTimeout(timers[id]);again[id]=false;while(busy[id])await new Promise(r=>setTimeout(r,100));unsaved.delete(id);delete chatDirty[id];
   if(mode==='db'&&!books.find(b=>b.id===id&&b.sample)){try{await post(BASE+'/api',{action:'delete',id})}catch(e){toast('Not deleted: '+(e.message||''));return}}
   books=books.filter(b=>b.id!==id);
   if(!books.length)books=[blank()];
@@ -773,7 +777,12 @@ $('#dlDlg').onclick=async e=>{
 };
 $('#bookSel').onchange=e=>{cur=e.target.value;selCh=null;renderAll();loadChat()};
 $('#bkNew').onclick=()=>{const b=blank();books.unshift(b);cur=b.id;selCh=null;save(b);renderAll();location.hash='book';setTimeout(()=>{const t=document.querySelector('[data-f=title]');t.focus();t.select()},50)};
-$('#bkDel').onclick=()=>{const b=book();confirmBox(`Delete “${b.title||'Untitled book'}”, its chapters, guides and recorded answers? This can't be undone.`,()=>removeBook(b.id))};
+/* Delete: a second check where the word DELETE must be typed. */
+let delId=null;
+$('#bkDel').onclick=()=>{const b=book();delId=b.id;$('#delHead').textContent=`Delete “${b.title||'Untitled book'}”?`;$('#delIn').value='';$('#delYes').disabled=true;$('#delDlg').showModal();$('#delIn').focus()};
+$('#delIn').oninput=()=>{$('#delYes').disabled=$('#delIn').value.trim().toUpperCase()!=='DELETE'};
+$('#delNo').onclick=()=>$('#delDlg').close();
+$('#delForm').onsubmit=e=>{e.preventDefault();if($('#delIn').value.trim().toUpperCase()!=='DELETE'||!delId)return;$('#delDlg').close();const id=delId;delId=null;removeBook(id)};
 let onYes=null;
 function confirmBox(msg,fn,label='Delete'){$('#dlgMsg').textContent=msg;$('#dlgYes').textContent=label;onYes=fn;$('#dlg').showModal()}
 $('#dlgYes').onclick=()=>{$('#dlg').close();if(onYes)onYes();onYes=null};
