@@ -461,6 +461,7 @@ body.is-resizing .side,body.is-resizing .dock{transition:none}
 .cvw .cv-g{position:absolute;top:0;bottom:0;border-left:1px dashed var(--tidal-azure);pointer-events:none}
 .cvw .cv-gh{position:absolute;left:0;right:0;border-top:1px dashed var(--tidal-azure);pointer-events:none}
 .cv-cap{font-size:.86rem;color:var(--muted);text-align:center;margin:8px 0 -10px}
+.cv-cap.top{margin-top:0}
 .cvbox{margin:6px 0 14px;overflow:hidden;border-radius:6px;box-shadow:0 1px 6px rgba(28,32,38,.2)}
 @media print{.cvw .cv-g,.cvw .cv-gh,.cv-bar{display:none}}
 .cov .cv-file{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 14px}
@@ -470,6 +471,12 @@ body.is-resizing .side,body.is-resizing .dock{transition:none}
 .cov h4{font-size:1rem;font-weight:600;margin:18px 0 10px}
 .cov input[type=file],#spCustom[hidden]{display:none!important}
 .cov input[type=number]{display:block;width:100%}
+.sec-menu{margin:2px 0 6px 18px;border-left:1px solid var(--line);padding-left:6px}
+.sec-menu .sitem{min-height:32px;font-size:.86rem}
+.sec-menu .sitem[aria-disabled]{opacity:.5;cursor:default}
+.sec-menu .sitem small{margin-left:auto}
+.shell.collapsed .sec-menu{display:none}
+#pgList .pin .pin-i{margin-left:auto;width:14px;height:14px;color:var(--muted)}
 .sp-out{background:var(--bg);border-radius:10px;padding:12px 14px;margin:4px 0 12px;font-size:.92rem;line-height:1.55}
 .sp-out b{font-size:1.15rem;font-weight:600}
 .sp-out .warn{color:var(--acc)}
@@ -483,7 +490,7 @@ body.is-resizing .side,body.is-resizing .dock{transition:none}
   <div id="lblocks" class="lbl">
   <section class="blk" data-blk="books"><h4 class="blk-t" draggable="true" role="button" tabindex="0" aria-expanded="true" title="Click to fold. Drag to move."><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 10l4 4 4-4"/></svg><span>Books</span></h4><div class="blk-b"><div id="bookList"></div></div></section>
   <section class="blk" data-blk="pages"><h4 class="blk-t" draggable="true" role="button" tabindex="0" aria-expanded="true" title="Click to fold. Drag to move."><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 10l4 4 4-4"/></svg><span>Pages</span></h4><div class="blk-b"><ol id="pgList" aria-label="Book pages, in order"></ol></div></section>
-  <section class="blk" data-blk="outline"><h4 class="blk-t" draggable="true" role="button" tabindex="0" aria-expanded="true" title="Click to fold. Drag to move."><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 10l4 4 4-4"/></svg><span>Outline</span></h4><div class="blk-b"><ol id="outline" aria-label="Chapters"></ol><button class="sitem" type="button" id="chAdd" title="Add chapter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Add chapter</span></button></div></section>
+  <section class="blk" data-blk="outline"><h4 class="blk-t" draggable="true" role="button" tabindex="0" aria-expanded="true" title="Click to fold. Drag to move."><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 10l4 4 4-4"/></svg><span>Outline</span></h4><div class="blk-b"><ol id="outline" aria-label="Chapters"></ol><button class="sitem" type="button" id="chAdd" title="Add chapter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Add chapter</span></button><button class="sitem" type="button" id="secAdd" aria-expanded="false" title="Add an Introduction, Foreword, Endorsements …"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h9M5 10h9M5 15h5M17 13v8M13 17h8"/></svg><span>Add a section</span></button><div id="secMenu" class="sec-menu" hidden></div></div></section>
   </div>
   <nav class="snav" aria-label="Panels"><button class="sitem" type="button" data-pane="details" aria-pressed="false" title="Details"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h10a3 3 0 0 1 3 3V20H8a3 3 0 0 1-3-3z M5 17a3 3 0 0 1 3-3h10"/></svg><span>Details</span></button><button class="sitem" type="button" data-pane="sources" aria-pressed="false" title="Sources"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h4v4c0 3-2 5-4 6M15 7h4v4c0 3-2 5-4 6"/></svg><span>Sources</span></button><button class="sitem" type="button" data-pane="expand" aria-pressed="false" title="Expand"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v6M9 6l3-3 3 3M12 21v-6M9 18l3 3 3-3M4 12h16"/></svg><span>Expand</span></button><button class="sitem" type="button" data-pane="claude" aria-pressed="false" title="Claude"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/></svg><span>Claude</span></button></nav>
   <div class="sfoot">
@@ -724,6 +731,13 @@ chapters:[
 let books=[structuredClone(SAMPLE)],cur='sample',mode='loading',selCh=null,ai=undefined,dl=downloads,printMode=false,pane=null;
 
 const book=()=>books.find(b=>b.id===cur)||books[0];
+// Sections such as a Foreword or Introduction sit in the outline like chapters but carry no number.
+const SECTIONS={endorse:'Endorsements',foreword:'Foreword',preface:'Preface',thanks:'Special thanks',intro:'Introduction',prologue:'Prologue',epilogue:'Epilogue',afterword:'Afterword',ack:'Acknowledgements',author:'About the author'};
+const SEC_FRONT=['endorse','foreword','preface','thanks','intro','prologue'];
+const isSec=c=>!!(c&&c.sec&&SECTIONS[c.sec]);
+const chNo=(b,c)=>isSec(c)?'':String(b.chapters.filter(x=>!isSec(x)).indexOf(c)+1);
+const chLabel=(b,c)=>isSec(c)?SECTIONS[c.sec]:'Chapter '+chNo(b,c);
+const chName=(b,c)=>(isSec(c)?'':chNo(b,c)+'. ')+(c.title||'Untitled');
 const chap=id=>id==='_fm'||id==='_cp'?pseudoChap(id):book().chapters.find(c=>c.id===id);
 const blank=()=>({id:'b'+rid(),title:'Untitled book',subtitle:'',author:'',kind:'nonfiction',audience:'',premise:'',voice:'',themes:'',facts:'',sources:'',quotes:[],chapters:[],record:[],updated:Date.now()});
 
@@ -781,7 +795,7 @@ function ctx(b,skip){
   if(b.themes)L.push('THEMES:\n'+b.themes);
   if(b.facts)L.push('BACKGROUND FACTS:\n'+b.facts);
   if(b.quotes.length)L.push('KEY QUOTES:\n'+b.quotes.map(q=>'- '+q).join('\n'));
-  if(b.chapters.length)L.push('CHAPTERS:\n'+b.chapters.map((c,i)=>`${i+1}. ${c.title}${c.text&&c.id!==skip?' — '+c.text.slice(0,220).replace(/\s+/g,' '):''}`).join('\n'));
+  if(b.chapters.length)L.push('CHAPTERS:\n'+b.chapters.map((c,i)=>`${chName(b,c)}${c.text&&c.id!==skip?' — '+c.text.slice(0,220).replace(/\s+/g,' '):''}`).join('\n'));
   if(b.sources)L.push('SOURCE MATERIAL (excerpt):\n'+b.sources.slice(0,12000));
   return L.join('\n\n');
 }
@@ -838,7 +852,7 @@ const ctool=(k,ic,l)=>`<button class="ibtn" type="button" data-ct="${k}" title="
 function renderDoc(){
   const b=book(),y=scrollY;
   if(selCh&&!chap(selCh))selCh=null;
-  $('#doc').innerHTML=b.chapters.length?b.chapters.map((c,i)=>`<article class="dch" id="ch-${esc(c.id)}" data-id="${esc(c.id)}"><div class="dch-h"><span class="dch-n">Chapter ${i+1}</span><span class="dch-w">${fmt(wc(c.text))} words</span><div class="chtools">${ctool('up','up','Move up')}${ctool('down','down','Move down')}<span class="ai">${ctool('expand','exp','Expansion guide')}</span>${ctool('del','del','Delete chapter')}</div></div><input class="dch-t" placeholder="Chapter title" aria-label="Chapter ${i+1} title" autocomplete="off"><textarea class="dch-x" placeholder="Start writing, or ask Claude to draft this chapter." aria-label="Chapter ${i+1} text"></textarea></article>`).join('')
+  $('#doc').innerHTML=b.chapters.length?b.chapters.map((c,i)=>`<article class="dch" id="ch-${esc(c.id)}" data-id="${esc(c.id)}"><div class="dch-h"><span class="dch-n">${esc(chLabel(b,c))}</span><span class="dch-w">${fmt(wc(c.text))} words</span><div class="chtools">${ctool('up','up','Move up')}${ctool('down','down','Move down')}<span class="ai">${ctool('expand','exp','Expansion guide')}</span>${ctool('del','del','Delete chapter')}</div></div><input class="dch-t" placeholder="Chapter title" aria-label="Chapter ${i+1} title" autocomplete="off"><textarea class="dch-x" placeholder="Start writing, or ask Claude to draft this chapter." aria-label="Chapter ${i+1} text"></textarea></article>`).join('')
     :'<p class="empty doc-empty">No chapters yet. Add one below, or open <b>Details</b> and let Claude suggest an outline.</p>';
   $('#doc').querySelectorAll('.dch').forEach(a=>{const c=chap(a.dataset.id);a.querySelector('.dch-t').value=c.title;a.querySelector('.dch-x').value=c.text});
   if(sizeByJs)$('#doc').querySelectorAll('.dch-x').forEach(t=>{t.style.height='auto';t.style.height=t.scrollHeight+'px'});
@@ -847,7 +861,7 @@ function renderDoc(){
 }
 function renderOutline(){renderPageList();
   const b=book();
-  $('#outline').innerHTML=b.chapters.map((c,i)=>`<li draggable="true" data-id="${esc(c.id)}"><button type="button" class="sitem" data-go="${esc(c.id)}" title="${esc(c.title||'Untitled')}"${c.id===selCh?' aria-current="true"':''}><b>${i+1}</b><span>${esc(c.title||'Untitled')}</span><small>${fmt(wc(c.text))}</small></button></li>`).join('');
+  $('#outline').innerHTML=b.chapters.map((c,i)=>`<li draggable="true" data-id="${esc(c.id)}"><button type="button" class="sitem" data-go="${esc(c.id)}" title="${esc(c.title||'Untitled')}"${c.id===selCh?' aria-current="true"':''}><b>${chNo(b,c)||'·'}</b><span>${esc(c.title||'Untitled')}</span><small>${fmt(wc(c.text))}</small></button></li>`).join('');
 }
 function outlineItem(c){const li=[...$('#outline').children].find(x=>x.dataset.id===c.id);if(!li)return;li.querySelector('span').textContent=c.title||'Untitled';li.querySelector('small').textContent=fmt(wc(c.text))}
 function markOutline(){$('#outline').querySelectorAll('[data-go]').forEach(x=>{if(x.dataset.go===selCh)x.setAttribute('aria-current','true');else x.removeAttribute('aria-current')})}
@@ -859,8 +873,18 @@ function jumpTo(id,focus){
   a.scrollIntoView({block:'start',behavior:focus?'auto':(matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth')});
   if(focus){const t=a.querySelector(focus==='title'?'.dch-t':'.dch-x');t.focus({preventScroll:true});if(focus==='title')t.select()}
 }
-function addChapter(){const c={id:'c'+rid(),title:'Chapter '+(book().chapters.length+1),text:''};book().chapters.push(c);selCh=c.id;save();renderAll();jumpTo(c.id,'title')}
-$('#chAdd').onclick=addChapter;$('#docAdd').onclick=addChapter;
+function addChapter(){const c={id:'c'+rid(),title:'Chapter '+(book().chapters.filter(x=>!isSec(x)).length+1),text:''};const ch=book().chapters;let at=ch.length;while(at>0&&isSec(ch[at-1])&&!SEC_FRONT.includes(ch[at-1].sec))at--;ch.splice(at,0,c);selCh=c.id;save();renderAll();jumpTo(c.id,'title')}
+$('#chAdd').onclick=addChapter;
+// Add a section: front ones (Foreword, Introduction …) go before the chapters, back ones (Epilogue …) after, in the usual book order.
+function addSection(k){
+  const b=book(),ch=b.chapters,ord=Object.keys(SECTIONS);let at;
+  if(SEC_FRONT.includes(k)){at=0;while(at<ch.length&&isSec(ch[at])&&SEC_FRONT.includes(ch[at].sec)&&ord.indexOf(ch[at].sec)<=ord.indexOf(k))at++}
+  else{at=ch.length;while(at>0&&isSec(ch[at-1])&&!SEC_FRONT.includes(ch[at-1].sec)&&ord.indexOf(ch[at-1].sec)>ord.indexOf(k))at--}
+  const c={id:'c'+rid(),sec:k,title:SECTIONS[k],text:''};ch.splice(at,0,c);selCh=c.id;save();renderAll();jumpTo(c.id,'title');toast(SECTIONS[k]+' added');
+}
+function renderSecMenu(){const have=new Set(book().chapters.map(c=>c.sec));$('#secMenu').innerHTML=Object.entries(SECTIONS).map(([k,v])=>`<button type="button" class="sitem" data-sec="${k}"${have.has(k)?' aria-disabled="true" title="Already in the book"':''}><span>${v}</span>${have.has(k)?'<small>added</small>':''}</button>`).join('')}
+$('#secAdd').onclick=()=>{const m=$('#secMenu'),open=m.hidden;if(open)renderSecMenu();m.hidden=!open;$('#secAdd').setAttribute('aria-expanded',open)};
+$('#secMenu').onclick=e=>{const t=e.target.closest('[data-sec]');if(!t||t.getAttribute('aria-disabled'))return;$('#secMenu').hidden=true;$('#secAdd').setAttribute('aria-expanded','false');closeDrawer();addSection(t.dataset.sec)};$('#docAdd').onclick=addChapter;
 $('#doc').addEventListener('input',e=>{
   const a=e.target.closest('.dch'),c=a&&chap(a.dataset.id);if(!c)return;
   if(e.target.classList.contains('dch-t'))c.title=e.target.value;
@@ -896,7 +920,7 @@ let growT=null;addEventListener('resize',()=>{if(!sizeByJs)return;clearTimeout(g
 /* ---------- expand tab ---------- */
 function chOptions(el,anyLabel){
   const v=el.value;
-  el.innerHTML=book().chapters.map((c,i)=>`<option value="${esc(c.id)}">${i+1}. ${esc(c.title||'Untitled')}</option>`).join('')+`<option value="">${anyLabel}</option>`;
+  el.innerHTML=book().chapters.map((c,i)=>`<option value="${esc(c.id)}">${esc(chName(book(),c))}</option>`).join('')+`<option value="">${anyLabel}</option>`;
   if(el.dataset.ready&&[...el.options].some(o=>o.value===v))el.value=v;
   el.dataset.ready=1;
 }
@@ -993,7 +1017,7 @@ $('#qList').onclick=e=>{const i=e.target.dataset.qd;if(i==null)return;book().quo
 const slug=t=>String(t||'book').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40)||'book';
 function bookMd(b){
   let s=`# ${b.title}\n${b.subtitle?`\n_${b.subtitle}_\n`:''}${b.author?`\nby ${b.author}\n`:''}`;
-  b.chapters.forEach((c,i)=>{s+=`\n\n## ${i+1}. ${c.title}\n\n${c.text}\n`;if(c.guide)s+='\n### Expansion guide\n\n'+guideText(c.guide,'').trim()+'\n'});
+  b.chapters.forEach((c,i)=>{s+=`\n\n## ${chName(b,c)}\n\n${c.text}\n`;if(c.guide)s+='\n### Expansion guide\n\n'+guideText(c.guide,'').trim()+'\n'});
   if(b.record.length)s+='\n\n## Recorded answers\n'+b.record.map(r=>`\n### ${r.q}\n\n${r.prose}\n`).join('');
   return s;
 }
@@ -1006,7 +1030,7 @@ function bookParts(b){
   if(b.subtitle)out.push({t:'subtitle',x:b.subtitle});
   if(b.author)out.push({t:'author',x:'by '+b.author});
   const paras=(t,kind='p')=>String(t||'').split(/\n{2,}/).map(x=>x.trim()).filter(Boolean).forEach(x=>out.push({t:kind,x}));
-  b.chapters.forEach((c,i)=>{out.push({t:'h1',x:`${i+1}. ${c.title||'Untitled chapter'}`});paras(c.text);
+  b.chapters.forEach((c,i)=>{out.push({t:'h1',x:chName(b,c)});paras(c.text);
     if(c.guide){out.push({t:'h2',x:'Expansion guide'});paras(guideText(c.guide,'').trim())}});
   if(b.record.length){out.push({t:'h1',x:'Recorded answers'});b.record.forEach(r=>{out.push({t:'h2',x:r.q});paras(r.prose)})}
   return out;
@@ -1385,12 +1409,12 @@ function paginate(b,L,T,g){
     else if(key==='copy'){cont='front copy';newPage('front copy');free('_cp','Copyright notice')}
     else if(key==='fm'){cont='front fm';newPage('front fm');free('_fm','Dedication, epigraph, foreword … click to write')}
     else if(key==='toc'){cont='front toc';newPage('front toc');body.append(mk('h1','toc-h','Contents'));
-      b.chapters.forEach((c,i)=>{const e=mk('div','toc-e');e.dataset.go=c.id;e.append(mk('span','toc-c',String(i+1)),mk('span','toc-t',c.title||'Untitled chapter'),mk('span','toc-d'),mk('span','toc-n','000'));head(e);toc.push(e)})}
+      b.chapters.forEach((c,i)=>{const e=mk('div','toc-e');e.dataset.go=c.id;e.append(mk('span','toc-c',chNo(b,c)),mk('span','toc-t',c.title||'Untitled chapter'),mk('span','toc-d'),mk('span','toc-n','000'));head(e);toc.push(e)})}
     else{cont='';
       b.chapters.forEach((c,i)=>{
         chapter=c.title||'Untitled chapter';
         if(L.recto&&pages.length%2===1)newPage('blank');
-        newPage('open');pg.dataset.cid=c.id;chStart[c.id]=pages.length;const ch=mk('div','ch');ch.append(mk('small','','Chapter '+(i+1)),ed(mk('h1','',chapter),{c:c.id}));body.append(ch);
+        newPage('open');pg.dataset.cid=c.id;chStart[c.id]=pages.length;const ch=mk('div','ch');if(!isSec(c))ch.append(mk('small','',chLabel(b,c)));ch.append(ed(mk('h1','',chapter),{c:c.id}));body.append(ch);
         for(const k of chapterBlocks(c.text)){
           if(k.t==='p')para(k.x,k.first?'first':'',{c:c.id,i:k.ln});
           else if(k.t==='scene')head(mk('div','scene','* * *'));
@@ -1434,10 +1458,10 @@ function showPages(){
   rows.push(spread?[back,null]:[back]);
   const out=rows.map(r=>{const d=document.createElement('div');d.className='spread';r.forEach(p=>d.append(wrap(p)));return d});
   // The whole cover as it prints: back, spine and front on one sheet.
-  const cap=document.createElement('p');cap.className='cv-cap';cap.id='fullCover';cap.textContent='Full cover: back · spine · front, with bleed';
+  const cap=document.createElement('p');cap.className='cv-cap top';cap.id='fullCover';cap.textContent='Full cover: back · spine · front, with bleed';
   const full=coverWrap(true),fw=parseFloat(full.dataset.w)*96,fh=parseFloat(full.dataset.h)*96,fs=Math.min(1,(view.clientWidth-8)/fw);
   full.style.transform=`scale(${fs})`;const fb=document.createElement('div');fb.className='pgw';fb.style.width=fw*fs+'px';fb.style.height=fh*fs+'px';fb.append(full);
-  view.replaceChildren(...out,cap,fb);
+  view.replaceChildren(cap,fb,...out);
 }
 $('#lyPrint').onclick=async()=>{
   await renderLayout();if(!layPages.length)return;
@@ -1454,7 +1478,7 @@ $('#lyPrint').onclick=async()=>{
 /* ---------- book pages: order, front matter, copyright, contents ---------- */
 const PAGES={title:'Inside cover (title page)',fm:'Front matter',copy:'Copyright',toc:'Contents',chapters:'Chapters'};
 const PAGE_DEF=['title','fm','copy','toc','chapters'];
-const PG_ICON={front:'<rect x="5" y="3" width="14" height="18" rx="1.5"/><path d="M9 8h6M9 11h6"/>',back:'<rect x="5" y="3" width="14" height="18" rx="1.5"/><path d="M8 14h8M8 17h5"/>',title:'<rect x="5" y="3" width="14" height="18" rx="1.5"/><path d="M9 10h6M10 13h4"/>',fm:'<rect x="5" y="3" width="14" height="18" rx="1.5"/><path d="M9 8h6M9 11h6M9 14h3"/>',copy:'<circle cx="12" cy="12" r="8"/><path d="M14.5 9.5a3.5 3.5 0 1 0 0 5"/>',toc:'<path d="M5 6h10M5 12h10M5 18h10M19 6h0M19 12h0M19 18h0"/>',chapters:'<path d="M5 4.5h10a3 3 0 0 1 3 3V20H8a3 3 0 0 1-3-3z M5 17a3 3 0 0 1 3-3h10"/>'};
+const PG_ICON={full:'<rect x="2.5" y="5" width="19" height="14" rx="1.5"/><path d="M10.5 5v14M13.5 5v14"/>',front:'<rect x="5" y="3" width="14" height="18" rx="1.5"/><path d="M9 8h6M9 11h6"/>',back:'<rect x="5" y="3" width="14" height="18" rx="1.5"/><path d="M8 14h8M8 17h5"/>',title:'<rect x="5" y="3" width="14" height="18" rx="1.5"/><path d="M9 10h6M10 13h4"/>',fm:'<rect x="5" y="3" width="14" height="18" rx="1.5"/><path d="M9 8h6M9 11h6M9 14h3"/>',copy:'<circle cx="12" cy="12" r="8"/><path d="M14.5 9.5a3.5 3.5 0 1 0 0 5"/>',toc:'<path d="M5 6h10M5 12h10M5 18h10M19 6h0M19 12h0M19 18h0"/>',chapters:'<path d="M5 4.5h10a3 3 0 0 1 3 3V20H8a3 3 0 0 1-3-3z M5 17a3 3 0 0 1 3-3h10"/>'};
 const EYE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.6"/></svg>';
 const EYE_OFF='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.5-6.5 9.5-6.5c2 0 3.7.7 5.1 1.7M21.5 12s-3.5 6.5-9.5 6.5c-2 0-3.7-.7-5.1-1.7M4 20L20 4"/></svg>';
 function pageOrder(L=lay()){const o=(Array.isArray(L.pages)?L.pages:[]).filter((k,i,a)=>PAGES[k]&&a.indexOf(k)===i);PAGE_DEF.forEach(k=>{if(!o.includes(k))o.splice(Math.min(PAGE_DEF.indexOf(k),o.length),0,k)});return o}
@@ -1465,16 +1489,18 @@ function pseudoChap(id){const b=book(),k=id==='_fm'?'fm':'copyText';
 function renderPageList(){
   const L=lay(),off=L.off||[],n=book().chapters.length;
   const item=(k,label,extra='')=>`<svg viewBox="0 0 24 24" aria-hidden="true">${PG_ICON[k]}</svg><span>${esc(label)}</span>${extra}`;
-  $('#pgList').innerHTML=`<li class="pin" data-k="front"><button type="button" class="sitem" data-pg="front" title="Front cover (stays first)">${item('front','Front cover','<small>first</small>')}</button></li>`
+  const pin='<svg class="pin-i" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="11" width="12" height="9" rx="2"/><path d="M9 11V8a3 3 0 0 1 6 0v3"/></svg>';
+  $('#pgList').innerHTML=`<li class="pin" data-k="full"><button type="button" class="sitem" data-pg="full" title="Full cover: back · spine · front, with bleed (stays at the top)">${item('full','Full cover',pin)}</button></li>`
+    +`<li class="pin" data-k="front"><button type="button" class="sitem" data-pg="front" title="Front cover (stays before the inside pages)">${item('front','Front cover',pin)}</button></li>`
     +pageOrder(L).map(k=>{const isOff=off.includes(k),ch=k==='chapters';
       return`<li draggable="true" data-k="${k}"${isOff?' class="off"':''}><button type="button" class="sitem" data-pg="${k}" title="${esc(PAGES[k])}. Drag to move.">${item(k,ch?`${PAGES[k]} (${n})`:PAGES[k])}</button>${ch?'':`<button type="button" class="ibtn pg-eye" data-eye="${k}" aria-pressed="${!isOff}" title="${isOff?'Put this page back in the book':'Leave this page out of the book'}" aria-label="${isOff?'Include':'Leave out'} ${esc(PAGES[k])}">${isOff?EYE_OFF:EYE}</button>`}</li>`}).join('')
-    +`<li class="pin" data-k="back"><button type="button" class="sitem" data-pg="back" title="Back cover (stays last)">${item('back','Back cover','<small>last</small>')}</button></li>`;
+    +`<li class="pin" data-k="back"><button type="button" class="sitem" data-pg="back" title="Back cover (stays last)">${item('back','Back cover',pin)}</button></li>`;
 }
 function setPages(order){const b=book();b.layout={...(b.layout||{}),pages:order};save(b);renderPageList()}
 let pgDrag=null,goWanted=null;
 const pgClear=()=>$('#pgList').querySelectorAll('.over,.dragging').forEach(x=>x.classList.remove('over','dragging'));
 $('#pgList').addEventListener('dragstart',e=>{const li=e.target.closest&&e.target.closest('li[draggable]');if(!li)return;pgDrag=li.dataset.k;e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',pgDrag);li.classList.add('dragging');e.stopPropagation()});
-$('#pgList').addEventListener('dragover',e=>{if(!pgDrag)return;const li=e.target.closest('li');if(!li||li.dataset.k==='front')return;e.preventDefault();$('#pgList').querySelectorAll('.over').forEach(x=>x.classList.remove('over'));if(li.dataset.k!==pgDrag)li.classList.add('over')});
+$('#pgList').addEventListener('dragover',e=>{if(!pgDrag)return;const li=e.target.closest('li');if(!li||li.dataset.k==='front'||li.dataset.k==='full')return;e.preventDefault();$('#pgList').querySelectorAll('.over').forEach(x=>x.classList.remove('over'));if(li.dataset.k!==pgDrag)li.classList.add('over')});
 $('#pgList').addEventListener('drop',e=>{if(!pgDrag)return;e.preventDefault();const li=$('#pgList').querySelector('li.over'),k=pgDrag;pgDrag=null;pgClear();if(!li)return;
   const o=pageOrder().filter(x=>x!==k),at=li.dataset.k==='back'?o.length:o.indexOf(li.dataset.k);o.splice(at,0,k);setPages(o);toast(PAGES[k]+' moved')});
 $('#pgList').addEventListener('dragend',()=>{pgDrag=null;pgClear()});
@@ -1482,7 +1508,7 @@ $('#pgList').addEventListener('click',e=>{
   const eye=e.target.closest('[data-eye]');
   if(eye){const k=eye.dataset.eye,b=book(),off=(lay().off||[]).filter(x=>x!==k);if(!(lay().off||[]).includes(k))off.push(k);b.layout={...(b.layout||{}),off};save(b);renderPageList();toast(PAGES[k]+(off.includes(k)?' left out of the book':' put back in the book'));return}
   const t=e.target.closest('[data-pg]');if(!t)return;closeDrawer();
-  if(t.dataset.pg==='front'||t.dataset.pg==='back')openPane('cover');
+  if(['full','front','back'].includes(t.dataset.pg))openPane('cover');
   if(printMode&&layPages.length)goPage(t.dataset.pg);else{goWanted=t.dataset.pg;setPrint(true)}
 });
 // Scroll the print view to a page from the Pages list (or a chapter from the contents page).

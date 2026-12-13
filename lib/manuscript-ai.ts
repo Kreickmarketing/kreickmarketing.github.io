@@ -61,7 +61,7 @@ export async function ask(prompt: string, effort: "medium" | "high", onText: (t:
 
 // ─── The book, as the page keeps it ──────────────────────────────────────────────
 
-export type Chapter = { id: string; title: string; text: string; guide?: { summary?: { primary_theme?: string } ; areas?: unknown[] } };
+export type Chapter = { id: string; title: string; text: string; sec?: string; guide?: { summary?: { primary_theme?: string } ; areas?: unknown[] } };
 export type Book = {
   id: string; title: string; subtitle?: string; author?: string; kind?: string; audience?: string; premise?: string;
   voice?: string; themes?: string; facts?: string; sources?: string; quotes: string[]; chapters: Chapter[];
@@ -210,7 +210,7 @@ export function runTool(book: Book, name: string, input: unknown): { result: str
         `Source notes (${words(book.sources || "")} words; first 6000 characters):\n${(book.sources || "").slice(0, 6000)}`,
         `Recorded answers (${book.record.length})${book.record.length ? ", most recent questions:\n" + recordQs(book).join("\n") : ""}`,
         `Chapters (${book.chapters.length}):`,
-        ...book.chapters.map((c, i) => `${i + 1}. [id ${c.id}] ${c.title || "Untitled"} (${words(c.text)} words${c.guide ? ", has expansion guide" : ""})`),
+        ...book.chapters.map((c, i) => `${i + 1}. [id ${c.id}] ${c.title || "Untitled"} (${c.sec ? "unnumbered section, not a chapter; " : ""}${words(c.text)} words${c.guide ? ", has expansion guide" : ""})`),
       ];
       return { result: lines.join("\n"), label: "Read the book" };
     }
