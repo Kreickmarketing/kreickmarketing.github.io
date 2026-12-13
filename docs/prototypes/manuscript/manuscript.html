@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Manuscript | ClearMark</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Saira:wght@200;300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work tool in the ClearMark brand
+   IDEA a ClearMark studio workspace: Midnight masthead, Clay Light desk, white cards
+   PICTURE the words-per-chapter bars in the masthead
+   COLOUR Clay Light ground, Midnight ink and bands, Rogue Cherry actions, Tidal Azure focus
+   TYPE Saira throughout: 200 heads, 300 text, 700 for emphasis and taglines
+   LAYOUT unchanged: masthead with title and bars, tabs, card grids that stack under 820px */
+:root{color-scheme:light dark;
+/* ClearMark primaries and neutrals (styles/colors.css) */
+--white:#FFFFFF;--clay-light:#F6F5F2;--clay:#E1DDD5;--midnight:#1C2026;--rogue-cherry:#DB1F3D;--tidal-azure:#0099CE;
+--sage-veil:#C9C6BE;--dusty-sage:#9C998F;--iron-pine:#444D4D;--charcoal:#2C3139;--merlot:#91272B;--coral-rush:#DC4F58;--aegean:#2D6AA5;--glacial-cyan:#56B7C3;--honey-brass:#C8A74B;--night:#14171C;
+/* roles */
+--bg:light-dark(var(--clay-light),var(--night));--ink:light-dark(var(--midnight),var(--clay-light));--muted:light-dark(var(--iron-pine),var(--dusty-sage));
+--band:var(--midnight);--bandink:var(--white);--bandmuted:var(--sage-veil);
+--panel:light-dark(var(--white),var(--charcoal));--line:light-dark(var(--clay),#3A414B);--field:light-dark(var(--white),var(--night));
+--acc:light-dark(var(--rogue-cherry),var(--coral-rush));--acchover:light-dark(var(--merlot),var(--rogue-cherry));--accink:var(--white);--accsoft:light-dark(#FBE4E8,#3A1C22);
+--teal:light-dark(var(--tidal-azure),var(--glacial-cyan));--violet:light-dark(var(--aegean),#7FA9DA);--focus:var(--tidal-azure)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:300 16px/1.55 Saira,system-ui,sans-serif;overflow-x:clip}
+b,strong{font-weight:700}
+h1,h2,h3{font-family:Saira,system-ui,sans-serif;font-weight:200;line-height:.95;letter-spacing:-.02em;margin:0}
+h2{font-size:1.9rem;margin-bottom:14px}h3{font-size:1.35rem;font-weight:300;line-height:1.1}
+p{margin:0 0 10px}
+.wrap{max-width:1240px;margin:0 auto;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+.band{background:var(--band);color:var(--bandink)}
+.top{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;padding-block:16px}
+.app{display:flex;align-items:center;flex-wrap:wrap;gap:6px 14px;font-weight:400}
+.app img{height:24px;width:auto;display:block}
+.app .div{width:1px;height:22px;background:var(--iron-pine)}
+.app small{font-weight:300;color:var(--bandmuted);font-size:.85rem}
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px 48px;padding-block:28px 32px;align-items:center}
+@media(max-width:820px){.hero{grid-template-columns:minmax(0,1fr)}}
+.hero h1{font-size:clamp(2.6rem,6vw,4.5rem);line-height:.9;letter-spacing:-.03em;overflow-wrap:anywhere}
+#hSub{font-weight:300;font-size:1.3rem;line-height:1.2;color:var(--bandmuted);margin-top:14px}
+#hKind{font-weight:700;font-size:.8rem;letter-spacing:3px;text-transform:uppercase;line-height:1;color:var(--coral-rush);margin-bottom:16px}
+#hMeta{color:var(--bandmuted);font-size:.92rem;margin-top:16px}
+.note{font-size:.85rem;color:var(--clay);margin-top:6px}
+.bars{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:18px 20px;max-height:300px;overflow:auto}
+.bars p{color:var(--bandmuted);font-size:.9rem;margin:0}
+.bar{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) 4.5em;gap:10px;align-items:center;font-size:.88rem;font-weight:300;padding:4px 0;cursor:pointer;color:var(--bandink);background:none;border:0;width:100%;text-align:left;font-family:inherit}
+.bar span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar i{display:block;height:10px;border-radius:5px;background:var(--rogue-cherry);min-width:3px}
+.bar i.g{background:var(--tidal-azure)}
+.bar span:last-child{text-align:right;color:var(--bandmuted);font-variant-numeric:tabular-nums}
+.bars h3{font-size:.75rem;font-weight:700;letter-spacing:3px;text-transform:uppercase;line-height:1;color:var(--bandmuted);margin-bottom:12px}
+.tabs{display:flex;gap:4px;overflow-x:auto}
+.tabs a{flex:none;color:var(--bandmuted);text-decoration:none;padding:12px 16px;border-bottom:3px solid transparent;font-weight:400}
+.tabs a:hover{color:var(--bandink)}
+.tabs a[aria-current]{color:var(--white);border-color:var(--rogue-cherry);font-weight:500}
+main{padding-block:32px 64px}
+section[hidden]{display:none}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:20px}
+.split.rev{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}
+@media(max-width:820px){.grid2,.split,.split.rev{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:24px;margin-bottom:20px}
+.grid2>.card,.split>.card{margin-bottom:0}
+.grid2+.card,.split+.card{margin-top:20px}
+label{display:block;font-size:.9rem;font-weight:500;color:var(--muted);margin-bottom:14px}
+input,select,textarea{display:block;width:100%;margin-top:6px;font:400 16px/1.5 Saira,system-ui,sans-serif;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px}
+textarea{resize:vertical;line-height:1.6}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.band select{background:rgba(255,255,255,.08);color:var(--bandink);border-color:rgba(255,255,255,.22);margin:0;width:auto;max-width:15em}
+.band select option{color:var(--midnight);background:var(--white)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.row.sb{justify-content:space-between}
+.row>label{margin-bottom:0}
+.btn{font:500 .95rem Saira,system-ui,sans-serif;min-height:44px;padding:0 20px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.btn:hover{border-color:var(--ink)}
+.btn.pri{background:var(--acc);color:var(--accink);border-color:var(--acc);font-weight:600}
+.btn.pri:hover{background:var(--acchover);border-color:var(--acchover)}
+.btn.sm{min-height:36px;padding:0 14px;font-size:.86rem}
+.btn.ghost{background:transparent;color:var(--bandink);border-color:rgba(255,255,255,.3)}
+.btn.ghost:hover{border-color:var(--white)}
+.btn:disabled{opacity:.5;cursor:wait}
+.no-ai .ai{display:none}
+.hint{font-size:.9rem;color:var(--muted)}
+.status{font-size:.82rem;color:var(--bandmuted)}
+.load{font-size:.9rem;color:var(--muted)}
+.g3{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,2fr) minmax(0,1fr);gap:0 14px}
+@media(max-width:600px){.g3{grid-template-columns:minmax(0,1fr)}}
+ol.list{list-style:none;margin:0;padding:0}
+ol.list li button{display:grid;grid-template-columns:2em minmax(0,1fr) auto;gap:8px;width:100%;text-align:left;background:none;border:0;border-radius:10px;padding:10px;font:inherit;color:inherit;cursor:pointer;min-height:44px;align-items:center}
+ol.list li button:hover{background:var(--bg)}
+ol.list li button[aria-current]{background:var(--bg);box-shadow:inset 3px 0 var(--acc)}
+ol.list .n{color:var(--acc);font-weight:700;font-variant-numeric:tabular-nums}
+ol.list .w{font-size:.8rem;color:var(--muted)}
+.empty{color:var(--muted);font-size:.95rem;padding:12px 0}
+#chText{min-height:360px;font-size:1.08rem;font-weight:300;line-height:1.7}
+.area{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:18px;border-left:5px solid var(--teal)}
+.area.EMOTION,.area.CHARACTER{border-left-color:var(--acc)}
+.area.CONCEPT,.area.CONTEXT,.area.EVIDENCE{border-left-color:var(--violet)}
+.area header{display:flex;justify-content:space-between;gap:12px;align-items:baseline;margin-bottom:12px}
+.tag{font-size:.72rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;padding:4px 10px;border-radius:999px;background:var(--panel);border:1px solid var(--line);white-space:nowrap}
+blockquote{margin:0 0 12px;padding:10px 16px;border-left:3px solid var(--clay);font-weight:300;font-style:italic;font-size:1.05rem}
+.prompt{background:var(--accsoft);border-radius:10px;padding:12px 14px;margin:12px 0 16px}
+.prompt b{display:block;font-size:.72rem;letter-spacing:2px;text-transform:uppercase;color:var(--acc);margin-bottom:6px}
+.qs{margin:0 0 14px;padding-left:1.4em}
+.qs li{margin-bottom:10px;font-weight:400}
+.qs small{display:block;color:var(--muted);font-weight:300;font-style:italic}
+.sum{display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px;align-items:center;margin-bottom:20px}
+.sum .big{font-weight:200;font-size:4rem;letter-spacing:-.04em;color:var(--acc);line-height:.9}
+.prose{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;margin-top:12px;white-space:pre-wrap;font-weight:300;font-size:1.08rem;line-height:1.7}
+.area .prose{background:var(--panel)}
+.qbox{background:var(--accsoft);border-radius:12px;padding:14px 16px;margin:16px 0}
+.qbox label{color:var(--acc);margin:0}
+#rcQ{font-size:1.25rem;font-weight:300;line-height:1.35;background:transparent;border-color:transparent;padding:6px 0;min-height:80px}
+#rcQ:focus{border-color:var(--line);background:var(--field);padding:6px 10px}
+#mic[aria-pressed=true]{background:var(--acc);color:var(--accink);border-color:var(--acc)}
+#micLive{color:var(--muted);font-style:italic;font-size:.9rem}
+.tip{border-top:1px solid var(--line);margin-top:18px;padding-top:14px;font-size:.9rem;color:var(--muted)}
+#rcHist li button{grid-template-columns:minmax(0,1fr)}
+#rcHist small{color:var(--muted);display:block}
+ul.quotes{list-style:none;padding:0;margin:14px 0 0}
+ul.quotes li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:start;padding:10px 0;border-top:1px solid var(--line);font-weight:300;font-style:italic;font-size:1.05rem}
+.ol label.ck{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:start;color:var(--ink);font-weight:300;padding:12px;background:var(--bg);border-radius:10px;margin-bottom:8px}
+.ol input[type=checkbox]{width:20px;height:20px;min-height:0;margin-top:3px;accent-color:var(--rogue-cherry)}
+.ol b{display:block}
+.err{color:var(--acc);font-size:.9rem;margin-top:10px}
+#toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--midnight);color:var(--white);padding:10px 20px;border-radius:999px;font-size:.9rem;opacity:0;pointer-events:none;transition:opacity .2s}
+#toast.on{opacity:1}
+dialog{border:0;border-radius:16px;padding:24px;max-width:420px;background:var(--panel);color:var(--ink)}
+dialog::backdrop{background:rgba(28,32,38,.55)}
+input[type=number]{width:5.5em;display:inline-block}
+/* Ask Claude panel */
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+#askBtn{position:fixed;right:max(20px,env(safe-area-inset-right,0px));bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:20;min-height:52px;padding:0 24px;font-size:1rem;box-shadow:0 6px 18px rgba(28,32,38,.25)}
+body.chat-open #askBtn{display:none}
+#chat{position:fixed;top:0;right:0;bottom:0;width:min(440px,100vw);z-index:30;background:var(--panel);color:var(--ink);border-left:1px solid var(--line);display:grid;grid-template-rows:auto minmax(0,1fr) auto;box-shadow:-8px 0 28px rgba(28,32,38,.18)}
+#chat[hidden]{display:none}
+#chat header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:calc(14px + env(safe-area-inset-top,0px)) 18px 14px;background:var(--midnight);color:var(--white)}
+#chat header h2{font-size:1.5rem;margin:0;color:var(--white)}
+#chat header small{display:block;color:var(--sage-veil);font-size:.82rem;font-weight:300}
+#chatLog{overflow-y:auto;padding:16px 18px;display:flex;flex-direction:column;gap:12px}
+.msg{max-width:92%;padding:10px 14px;border-radius:14px;font-size:.98rem;line-height:1.55;overflow-wrap:anywhere}
+.msg.user{align-self:flex-end;background:var(--midnight);color:var(--white);white-space:pre-wrap}
+:root[data-theme=dark] .msg.user{background:var(--night)}
+.msg.assistant{align-self:flex-start;background:var(--bg);border:1px solid var(--line)}
+.msg.assistant p{margin:0 0 8px}.msg.assistant p:last-child{margin:0}
+.msg.assistant ul,.msg.assistant ol{margin:0 0 8px;padding-left:1.3em}
+.msg .did{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.msg .did span{font-size:.75rem;font-weight:500;padding:3px 10px;border-radius:999px;background:color-mix(in srgb,var(--tidal-azure) 14%,transparent);color:var(--ink)}
+.chat-empty{color:var(--muted);font-size:.95rem}
+.chat-empty button{display:block;width:100%;text-align:left;margin-top:8px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font:inherit;color:var(--ink);cursor:pointer}
+.chat-empty button:hover{border-color:var(--ink)}
+#chatForm{border-top:1px solid var(--line);padding:12px 14px calc(12px + env(safe-area-inset-bottom,0px));display:grid;gap:8px}
+#chatIn{margin:0;min-height:72px;max-height:40vh}
+#chatSt{font-size:.85rem;color:var(--muted);min-height:1.2em}
+body.claude-working main,body.claude-working .top .row,body.claude-working .tabs{opacity:.6}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="wrap top">
+    <span class="app"><a href="/apps" title="Clearmark Apps"><img src="/logo-white.png" alt="ClearMark"></a><span class="div" aria-hidden="true"></span><span>Manuscript studio</span><small id="saveSt">Loading…</small></span>
+    <div class="row">
+      <select id="bookSel" aria-label="Book"></select>
+      <button class="btn ghost sm" id="bkNew">New book</button>
+      <button class="btn ghost sm" id="bkExport">Download book</button>
+      <button class="btn ghost sm" id="bkDel">Delete</button>
+    </div>
+  </div>
+  <div class="wrap hero">
+    <div>
+      <p id="hKind"></p>
+      <h1 id="hTitle"></h1>
+      <p id="hSub"></p>
+      <p id="hMeta"></p>
+      <p class="note" id="hNote" hidden>Sample book. Edit anything to make it yours, or start a new book.</p>
+    </div>
+    <div class="bars" id="hBars"></div>
+  </div>
+  <nav class="wrap tabs" aria-label="Sections">
+    <a href="#book">Book</a><a href="#chapters">Chapters</a><a href="#expand">Expand</a><a href="#record">Record</a><a href="#sources">Sources</a>
+  </nav>
+</header>
+
+<main class="wrap">
+<p class="hint" id="aiNote" hidden>Claude isn't connected yet (ANTHROPIC_API_KEY in Vercel), so the generating buttons are hidden. Writing and saving still work.</p>
+
+<section id="v-book" hidden>
+  <div class="grid2">
+    <div class="card">
+      <h2>About the book</h2>
+      <label>Title<input data-f="title"></label>
+      <label>Subtitle<input data-f="subtitle"></label>
+      <label>Author<input data-f="author"></label>
+      <label>Kind of book<select data-f="kind" id="kind"></select></label>
+      <label>Who it's for<input data-f="audience" placeholder="e.g. adult children caring for an ageing parent"></label>
+      <label>What it's about<textarea data-f="premise" rows="4" placeholder="The premise in a few sentences: what happens, or what the book argues"></textarea></label>
+    </div>
+    <div class="card">
+      <h2>How it should sound</h2>
+      <label>The author's voice<textarea data-f="voice" rows="4" placeholder="e.g. Plain-spoken, warm, dry humour. Short sentences. Talks to the reader as 'you'."></textarea></label>
+      <label>Key themes<textarea data-f="themes" rows="3" placeholder="One per line"></textarea></label>
+      <label>Background Claude should know<textarea data-f="facts" rows="6" placeholder="People, places, dates, events, characters, research findings: the facts questions should draw on"></textarea></label>
+    </div>
+  </div>
+  <div class="card ol">
+    <h2>Generate a chapter outline</h2>
+    <p class="hint">Built from the premise, themes and background above. Suggested chapters are added after your existing ones; nothing is replaced.</p>
+    <div class="row">
+      <label>Chapters <input type="number" id="olN" value="10" min="3" max="30"></label>
+      <button class="btn pri ai" id="olGo">Suggest an outline</button>
+      <span class="load" id="olLoad"></span>
+    </div>
+    <div id="olOut"></div>
+  </div>
+</section>
+
+<section id="v-chapters" hidden>
+  <div class="split">
+    <div class="card">
+      <div class="row sb"><h2>Chapters</h2><button class="btn sm" id="chAdd">Add chapter</button></div>
+      <ol class="list" id="chList"></ol>
+    </div>
+    <div class="card" id="chEd"></div>
+  </div>
+</section>
+
+<section id="v-expand" hidden>
+  <div class="card">
+    <h2>Expansion guide</h2>
+    <p class="hint">Pick a chapter or paste any passage. Claude finds the places with the most room to grow and writes questions specific to your book to draw out the missing material.</p>
+    <div class="g3">
+      <label>Chapter<select id="exCh"></select></label>
+      <label>Focus<select id="exFocus"></select></label>
+      <label>Areas<select id="exN"><option>3</option><option selected>4</option><option>5</option><option>6</option></select></label>
+    </div>
+    <label>Passage<textarea id="exText" rows="8" placeholder="Chapter text loads here. You can also paste a rough draft, notes or a single scene."></textarea></label>
+    <div class="row"><button class="btn pri ai" id="exGo">Generate expansion guide</button><span class="load" id="exLoad"></span></div>
+  </div>
+  <div id="exOut"></div>
+</section>
+
+<section id="v-record" hidden>
+  <div class="split rev">
+    <div class="card">
+      <h2>Record mode</h2>
+      <p class="hint">One question at a time. Answer out loud like you're telling a friend, then let Claude shape it into prose in your voice.</p>
+      <div class="row">
+        <label style="flex:1 1 14em">About<select id="rcCh"></select></label>
+        <button class="btn pri ai" id="rcGet">Get a question</button>
+      </div>
+      <div class="qbox"><label>Your question<textarea id="rcQ" rows="2" placeholder="Get a question, or type your own here"></textarea></label></div>
+      <label>Your answer<textarea id="rcT" rows="9" placeholder="Speak, type, or paste the transcript of a voice memo. Raw is fine."></textarea></label>
+      <div class="row"><button class="btn" id="mic" aria-pressed="false" hidden>Speak my answer</button><span id="micLive"></span></div>
+      <div class="row" style="margin-top:12px">
+        <button class="btn pri ai" id="rcShape">Shape into prose</button>
+        <button class="btn ai" id="rcFollow">Follow-up question</button>
+        <span class="load" id="rcLoad"></span>
+      </div>
+      <div id="rcOut"></div>
+      <p class="tip">Read the question aloud once, then look away and just talk. Two or three minutes on one question often becomes a full new section.</p>
+    </div>
+    <div class="card">
+      <h2>Recorded answers</h2>
+      <ol class="list" id="rcHist"></ol>
+    </div>
+  </div>
+</section>
+
+<section id="v-sources" hidden>
+  <div class="grid2">
+    <div class="card">
+      <h2>Source material</h2>
+      <p class="hint">Interview transcripts, research notes, old journals, articles. Claude reads the first 12,000 characters with every request.</p>
+      <label>Notes and sources<textarea data-f="sources" rows="16"></textarea></label>
+    </div>
+    <div class="card">
+      <h2>Key quotes</h2>
+      <p class="hint">Lines worth building around. Claude can reference them in questions.</p>
+      <form class="row" id="qForm"><input id="qIn" placeholder="Add a quote" style="flex:1 1 12em;margin:0" aria-label="Quote"><button class="btn">Add</button></form>
+      <ul class="quotes" id="qList"></ul>
+    </div>
+  </div>
+</section>
+</main>
+
+<button class="btn pri" id="askBtn" type="button">Ask Claude</button>
+<aside id="chat" hidden aria-label="Ask Claude">
+  <header><div><h2>Ask Claude</h2><small id="chatBook"></small></div><div class="row"><button class="btn ghost sm" id="chatNew" type="button">New chat</button><button class="btn ghost sm" id="chatClose" type="button">Close</button></div></header>
+  <div id="chatLog" aria-live="polite"></div>
+  <form id="chatForm"><label class="sr" for="chatIn">Message Claude</label><textarea id="chatIn" rows="3" placeholder="Ask Claude to outline, draft, rewrite, research or organize this book"></textarea>
+  <div class="row sb"><span id="chatSt"></span><button class="btn pri" id="chatSend">Send</button></div></form>
+</aside>
+<dialog id="dlg"><p id="dlgMsg"></p><div class="row" style="justify-content:flex-end"><button class="btn" value="no" id="dlgNo">Cancel</button><button class="btn pri" id="dlgYes">Delete</button></div></dialog>
+<div id="toast" role="status"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rid=()=>Math.random().toString(36).slice(2,10);
+const wc=t=>(String(t||'').trim().match(/\S+/g)||[]).length;
+const fmt=n=>n.toLocaleString();
+const MS=window.__MS__||{books:[],ai:false};
+const BASE='/apps/manuscript';
+async function post(url,body){
+  const r=await fetch(url,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});
+  const j=await r.json().catch(()=>({}));
+  if(r.status===401){location.href='/apps/login?next='+encodeURIComponent(BASE);throw{message:'logged out'}}
+  if(!r.ok)throw{message:j.error||'the request failed.'};
+  return j;
+}
+/* Reads a reply that arrives one JSON object per line, calling on(event) for each. */
+async function lines(url,body,on){
+  const r=await fetch(url,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});
+  if(r.status===401){location.href='/apps/login?next='+encodeURIComponent(BASE);throw{message:'logged out'}}
+  if(!r.ok||!r.body){const j=await r.json().catch(()=>({}));throw{message:j.error||'the request failed.'}}
+  const rd=r.body.getReader(),dec=new TextDecoder();let buf='';
+  for(;;){const {value,done}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});let i;while((i=buf.indexOf('\n'))>=0){const l=buf.slice(0,i);buf=buf.slice(i+1);if(l.trim())on(JSON.parse(l))}}
+  if(buf.trim())on(JSON.parse(buf));
+}
+/* Claude for the page's own buttons: s(prompt,{onText}) → {text}; s.json(prompt) → parsed JSON. */
+function makeAI(){
+  const s=async(prompt,o={})=>{let text='',err=null;await lines(BASE+'/ai',{prompt,effort:o.modelTier==='complex'?'high':'medium'},e=>{if(e.t==='text'){text+=e.d;if(o.onText)o.onText({text})}else if(e.t==='error')err=e.msg});if(err)throw{message:err};return{text}};
+  s.json=async(prompt,o={})=>{const {text}=await s(prompt,o);const m=text.match(/\{[\s\S]*\}/);try{return JSON.parse(m?m[0]:text)}catch(e){throw{message:'Claude\'s answer wasn\'t readable; try again.'}}};
+  return s;
+}
+/* Speech to text in the browser (Chrome, Edge, Safari). */
+function makeDictation(){
+  const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R)return null;
+  let rec=null,on={partial:()=>{},final:()=>{},state:()=>{}};
+  return{onPartial:f=>on.partial=f,onFinal:f=>on.final=f,onState:f=>on.state=f,
+    start:async()=>{rec=new R();rec.continuous=true;rec.interimResults=true;rec.lang=navigator.language||'en-US';
+      rec.onresult=e=>{let part='';for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i];if(r.isFinal)on.final({text:r[0].transcript.trim()});else part+=r[0].transcript}on.partial({text:part})};
+      rec.onend=()=>on.state({state:'idle'});
+      rec.onerror=e=>{on.state({state:'idle'});if(e.error==='not-allowed')toast('Microphone not allowed. You can still type or paste.')};
+      rec.start();on.state({state:'listening'})},
+    stop:async()=>{if(rec)rec.stop()}};
+}
+const downloads={save:async({filename,data})=>{const u=URL.createObjectURL(new Blob([data],{type:'text/markdown'}));const a=document.createElement('a');a.href=u;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000)}};
+
+const KINDS={
+ memoir:{label:'Memoir',focus:['Scenes and memories','Emotional truth','The people in the story','What the reader takes away','Time, place and background'],ask:'Ask for specific memories and scenes: "Take me back to the moment when…", who else was in the room, what the author believed then that they no longer believe, sensory detail, what they never said out loud.'},
+ novel:{label:'Novel',focus:['Character and motive','Scene and setting','Plot and stakes','Dialogue and voice','Theme'],ask:'Ask about what characters want and hide, what is at stake in a scene, what the reader should see, hear and fear, what happens just before and after, and the choices that cost a character something.',shape:'The answer is the author talking through the story. Write it as narrative prose in the book\'s voice and point of view, as a scene where the material allows.'},
+ nonfiction:{label:'Nonfiction',focus:['Core argument','Evidence and examples','Stories and case studies','Reader application','Objections'],ask:'Ask for the concrete example that proves a claim, the person or case that shows it, the strongest objection, the number or source behind it, and what the reader should do differently.'},
+ selfhelp:{label:'Self-help / how-to',focus:['The method','Stories that prove it','Exercises and steps','Common mistakes','Reader application'],ask:'Ask for the moment the author learned this, a client or reader who used it, the exact steps, where people get stuck, and what success looks like in a normal week.'},
+ business:{label:'Business / leadership',focus:['Core idea','Case studies','Data and evidence','Frameworks','What to do on Monday'],ask:'Ask for the deal, team or decision that shows the idea, the numbers behind it, what went wrong first, and what a leader should do differently tomorrow.'},
+ faith:{label:'Faith / spiritual',focus:['Personal testimony','Scripture and teaching','Doubt and struggle','Reader application','Context and history'],ask:'Ask for the moment of encounter or doubt, the passage or teaching that changed things and why, what the author would say to someone still struggling, and what living it looks like day to day.'},
+ history:{label:'History / biography',focus:['Key events','The people','Sources and evidence','Setting and period','Why it matters now'],ask:'Ask what the record shows and where it is silent, what a person in that moment could see and not see, the scene that best captures the period, and which source settles a disputed point.'},
+ children:{label:"Children's / YA",focus:['Character','Big feelings','Imagery','Read-aloud rhythm','Lesson without preaching'],ask:'Ask what the main character wants and fears, the funniest or scariest moment, what a child reader will picture, and how the lesson can be shown rather than told.',shape:'Write it as prose for the book\'s young readers, in the book\'s voice, showing rather than explaining.'},
+ poetry:{label:'Poetry / essays',focus:['Image','Emotional core','Sound and line','Sequence','Form'],ask:'Ask for the concrete image under the feeling, the memory the piece circles, the sound or phrase that started it, and what is being left unsaid.'},
+ academic:{label:'Academic / technical',focus:['Argument','Evidence','Method','Prior work','Implications'],ask:'Ask for the claim in one sentence, the evidence that carries most weight, the limits of the method, which prior work it answers, and what follows if it is right.'},
+ other:{label:'Other',focus:['Story','Ideas','Evidence','The reader','Context'],ask:'Ask specific, concrete questions that draw out scenes, examples, feelings and facts the passage is missing.'}
+};
+const TAGS='STORY|SCENE|CHARACTER|CONCEPT|EMOTION|EVIDENCE|CONTEXT';
+const TAGNAME={STORY:'Story',SCENE:'Scene',CHARACTER:'Character',CONCEPT:'Concept',EMOTION:'Emotion',EVIDENCE:'Evidence',CONTEXT:'Context'};
+
+const SAMPLE={id:'sample',sample:true,title:'The Night Shift',subtitle:'Twelve years on a hospital ward after dark',author:'R. Okafor',kind:'memoir',
+audience:'Nurses, carers and anyone who has sat up with someone through the night',
+premise:'A night-shift nurse looks back on twelve years on a busy medical ward: the patients, the colleagues, the 4 a.m. decisions, and what working when everyone else sleeps did to her family and her faith in the job.',
+voice:'Plain-spoken and warm, with dry humour. Short sentences. Present tense for the hardest scenes. Never sentimental about death.',
+themes:'Care as a practice, not a feeling\nWhat the night hides and reveals\nBurnout and staying\nThe families in the corridor',
+facts:'Started on Ward 7 at 24, left at 36. Mentor: a charge nurse called Bernie. Two children, born year 3 and year 6. Worked through the 2020 surge.',
+sources:'',quotes:['"You can\'t pour from an empty cup, so you learn to drink fast." (Bernie, first week)'],
+chapters:[
+ {id:'c1',title:'Handover',text:'The first night I walked onto Ward 7, Bernie handed me a list of twenty-eight names and a biscuit. "Eat that now. You won\'t get another chance." She was right. By two in the morning I had learned the sound every call bell makes, which family members would phone at midnight, and that the quietest patient on the ward is the one you check first.\n\nI thought nursing was about knowing things. It is mostly about noticing things.'},
+ {id:'c2',title:'The 4 a.m. Hour',text:'Something happens to a ward at four in the morning. The lights are low, the machines are loud, and people tell you things they would never say in daylight. Mr. Harlow told me about the brother he hadn\'t spoken to in thirty years. He died two days later. I never found out if he called.'},
+ {id:'c3',title:'Coming Home at Breakfast',text:'My children learned to whisper before they learned to read. I came home as they were leaving for school, and for years our family lived in the twenty minutes between my car and their bus.'}
+],record:[],updated:0};
+
+let books=[structuredClone(SAMPLE)],cur='sample',mode='loading',selCh=null,ai=undefined,dl=downloads,dict=null;
+
+const book=()=>books.find(b=>b.id===cur)||books[0];
+const chap=id=>book().chapters.find(c=>c.id===id);
+const blank=()=>({id:'b'+rid(),title:'Untitled book',subtitle:'',author:'',kind:'nonfiction',audience:'',premise:'',voice:'',themes:'',facts:'',sources:'',quotes:[],chapters:[],record:[],updated:Date.now()});
+
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2200)}
+function setSt(t){$('#saveSt').textContent=t}
+
+/* ---------- saving ---------- */
+const timers={},busy={},again={};
+function save(b=book()){
+  b.updated=Date.now();
+  if(b.sample){b.sample=false;}
+  if(mode==='loading'){setSt('Unsaved changes…');return}
+  if(mode==='off'){setSt(MS.dbError);return}
+  clearTimeout(timers[b.id]);
+  timers[b.id]=setTimeout(()=>write(b),700);
+  setSt('Saving…');
+}
+async function write(b){
+  if(mode!=='db')return;
+  if(busy[b.id]){again[b.id]=true;return}
+  busy[b.id]=true;
+  try{await post(BASE+'/api',{action:'save',book:JSON.parse(JSON.stringify(b))});setSt('Saved')}
+  catch(e){setSt('Not saved. '+(e&&e.message||''))}
+  busy[b.id]=false;
+  if(again[b.id]){again[b.id]=false;await write(b)}
+}
+/* Saves now (before Claude works on the book), waiting for a save already under way. */
+async function flush(b){clearTimeout(timers[b.id]);while(busy[b.id])await new Promise(r=>setTimeout(r,100));b.sample=false;await write(b)}
+async function removeBook(id){
+  if(mode==='db'&&!books.find(b=>b.id===id&&b.sample)){try{await post(BASE+'/api',{action:'delete',id})}catch(e){toast('Not deleted: '+(e.message||''));return}}
+  books=books.filter(b=>b.id!==id);
+  if(!books.length)books=[blank()];
+  cur=books[0].id;selCh=null;renderAll();
+}
+function boot(){
+  const loaded=(MS.books||[]).filter(b=>b&&b.id);
+  if(loaded.length){books=loaded.sort((a,b)=>(b.updated||0)-(a.updated||0));cur=books[0].id}
+  if(MS.dbError){mode='off';setSt(MS.dbError)}
+  else{mode='db';setSt(loaded.length?'Saved':'Sample book · edits save to your account')}
+  renderAll();
+}
+
+/* ---------- AI ---------- */
+async function getAI(){if(ai===undefined)ai=MS.ai?makeAI():null;if(!ai){document.body.classList.add('no-ai');$('#aiNote').hidden=false}return ai}
+function errText(e){const c=e&&e.code;if(c==='not_granted')return'Claude access was not allowed for this page.';if(c==='rate_limited')return'Too many requests just now. Wait a minute and try again.';return'Something went wrong: '+(e&&e.message||'please try again.')}
+function ctx(b,skip){
+  const k=KINDS[b.kind]||KINDS.other;
+  const L=[`BOOK: "${b.title}"${b.subtitle?': '+b.subtitle:''}${b.author?' by '+b.author:''}`,`KIND: ${k.label}`];
+  if(b.audience)L.push('FOR: '+b.audience);
+  if(b.premise)L.push('PREMISE: '+b.premise);
+  if(b.voice)L.push("AUTHOR'S VOICE: "+b.voice);
+  if(b.themes)L.push('THEMES:\n'+b.themes);
+  if(b.facts)L.push('BACKGROUND FACTS:\n'+b.facts);
+  if(b.quotes.length)L.push('KEY QUOTES:\n'+b.quotes.map(q=>'- '+q).join('\n'));
+  if(b.chapters.length)L.push('CHAPTERS:\n'+b.chapters.map((c,i)=>`${i+1}. ${c.title}${c.text&&c.id!==skip?' — '+c.text.slice(0,220).replace(/\s+/g,' '):''}`).join('\n'));
+  if(b.sources)L.push('SOURCE MATERIAL (excerpt):\n'+b.sources.slice(0,12000));
+  return L.join('\n\n');
+}
+function busyBtn(btn,load,on,msg){btn.disabled=on;if(load)$(load).textContent=on?msg:''}
+
+/* ---------- header ---------- */
+function renderHead(){
+  const b=book(),k=KINDS[b.kind]||KINDS.other,tw=b.chapters.reduce((s,c)=>s+wc(c.text),0);
+  $('#bookSel').innerHTML=books.map(x=>`<option value="${esc(x.id)}"${x.id===cur?' selected':''}>${esc(x.title||'Untitled book')}</option>`).join('');
+  $('#hKind').textContent=k.label+(b.author?' · '+b.author:'');
+  $('#hTitle').textContent=b.title||'Untitled book';
+  $('#hSub').textContent=b.subtitle;$('#hSub').hidden=!b.subtitle;
+  const guides=b.chapters.filter(c=>c.guide).length;
+  $('#hMeta').textContent=`${b.chapters.length} chapter${b.chapters.length===1?'':'s'} · ${fmt(tw)} words · ${guides} expansion guide${guides===1?'':'s'} · ${b.record.length} recorded answer${b.record.length===1?'':'s'}`;
+  $('#hNote').hidden=!b.sample;
+  const max=Math.max(1,...b.chapters.map(c=>wc(c.text)));
+  $('#hBars').innerHTML=b.chapters.length?'<h3>Words per chapter</h3>'+b.chapters.map((c,i)=>`<button class="bar" data-c="${esc(c.id)}"><span>${i+1}. ${esc(c.title||'Untitled')}</span><i class="${c.guide?'g':''}" style="width:${Math.max(2,wc(c.text)/max*100)}%"></i><span>${fmt(wc(c.text))}</span></button>`).join(''):'<p>No chapters yet. Add them under Chapters, or generate an outline from the Book tab.</p>';
+}
+
+/* ---------- book tab ---------- */
+function renderBook(){
+  const b=book();
+  $('#kind').innerHTML=Object.entries(KINDS).map(([v,k])=>`<option value="${v}">${esc(k.label)}</option>`).join('');
+  document.querySelectorAll('[data-f]').forEach(el=>{el.value=b[el.dataset.f]||''});
+}
+document.addEventListener('input',e=>{
+  const f=e.target.dataset&&e.target.dataset.f;if(!f)return;
+  book()[f]=e.target.value;save();renderHead();
+  if(f==='kind')renderFocus();
+});
+
+/* outline */
+let outline=[];
+$('#olGo').onclick=async e=>{
+  const b=book(),n=Math.min(30,Math.max(3,+$('#olN').value||10)),btn=e.currentTarget;
+  if(!b.premise&&!b.facts&&!b.themes){$('#olOut').innerHTML='<p class="err">Add a premise or themes first so the outline has something to build on.</p>';return}
+  const s=await getAI();if(!s)return;
+  busyBtn(btn,'#olLoad',true,'Drafting an outline…');$('#olOut').innerHTML='';
+  try{
+    const r=await s.json(`You are a developmental editor helping an author plan a book.\n\n${ctx(b)}\n\nPropose ${n} chapters for this book${b.chapters.length?'. It already has the chapters listed above; propose new ones that fit around them without repeating them':''}. Shape the order the way a strong ${(KINDS[b.kind]||KINDS.other).label.toLowerCase()} would. For each chapter give a title and 2–3 sentences on what it covers and its key scene, turn or argument. Use only facts given above; don't invent real names or events.\n\nReturn only JSON: {"chapters":[{"title":"string","summary":"string"}]}`,{modelTier:'default'});
+    outline=(r&&r.chapters||[]).filter(c=>c&&c.title);
+    if(!outline.length)throw{message:'no chapters came back.'};
+    $('#olOut').innerHTML=`<div style="margin-top:16px">${outline.map((c,i)=>`<label class="ck"><input type="checkbox" checked data-o="${i}"><span><b>${esc(c.title)}</b>${esc(c.summary)}</span></label>`).join('')}</div><button class="btn pri" id="olAdd">Add selected chapters</button>`;
+    $('#olAdd').onclick=()=>{
+      const pick=[...document.querySelectorAll('[data-o]')].filter(x=>x.checked).map(x=>outline[+x.dataset.o]);
+      pick.forEach(c=>book().chapters.push({id:'c'+rid(),title:String(c.title),text:String(c.summary||'')}));
+      save();renderAll();$('#olOut').innerHTML='';toast(`Added ${pick.length} chapters`);
+    };
+  }catch(err){$('#olOut').innerHTML=`<p class="err">${esc(errText(err))}</p>`}
+  busyBtn(btn,'#olLoad',false);
+};
+
+/* ---------- chapters tab ---------- */
+function renderChapters(){
+  const b=book();
+  if(selCh&&!chap(selCh))selCh=null;
+  if(!selCh&&b.chapters[0])selCh=b.chapters[0].id;
+  $('#chList').innerHTML=b.chapters.length?b.chapters.map((c,i)=>`<li><button data-sel="${esc(c.id)}"${c.id===selCh?' aria-current="true"':''}><span class="n">${i+1}</span><span>${esc(c.title||'Untitled')}</span><span class="w">${fmt(wc(c.text))}</span></button></li>`).join(''):'<li class="empty">No chapters yet.</li>';
+  const c=chap(selCh);
+  $('#chEd').innerHTML=c?`<label>Chapter title<input id="chTitle"></label><label>Draft, summary or notes<textarea id="chText"></textarea></label>
+   <div class="row sb"><span class="hint" id="chWc"></span><div class="row"><button class="btn sm" data-mv="-1">Move up</button><button class="btn sm" data-mv="1">Move down</button><button class="btn sm" id="chDel">Delete</button><button class="btn sm pri ai" id="chEx">Expand this chapter</button></div></div>`
+   :'<p class="empty">Add a chapter to start writing, or generate an outline from the Book tab.</p>';
+  if(!c)return;
+  $('#chTitle').value=c.title;$('#chText').value=c.text;$('#chWc').textContent=fmt(wc(c.text))+' words';
+  $('#chTitle').oninput=e=>{c.title=e.target.value;save();renderHead();const s=document.querySelector(`[data-sel="${CSS.escape(c.id)}"] span:nth-child(2)`);if(s)s.textContent=c.title||'Untitled'};
+  $('#chText').oninput=e=>{c.text=e.target.value;save();renderHead();$('#chWc').textContent=fmt(wc(c.text))+' words';const s=document.querySelector(`[data-sel="${CSS.escape(c.id)}"] .w`);if(s)s.textContent=fmt(wc(c.text))};
+  $('#chDel').onclick=()=>confirmBox(`Delete “${c.title||'Untitled'}” and its expansion guide?`,()=>{b.chapters=b.chapters.filter(x=>x!==c);selCh=null;save();renderAll()});
+  $('#chEx').onclick=()=>{$('#exCh').value=c.id;location.hash='expand';loadExpand()};
+  document.querySelectorAll('[data-mv]').forEach(btn=>btn.onclick=()=>{const i=b.chapters.indexOf(c),j=i+ +btn.dataset.mv;if(j<0||j>=b.chapters.length)return;[b.chapters[i],b.chapters[j]]=[b.chapters[j],b.chapters[i]];save();renderAll()});
+}
+$('#chList').onclick=e=>{const t=e.target.closest('[data-sel]');if(t){selCh=t.dataset.sel;renderChapters()}};
+$('#chAdd').onclick=()=>{const c={id:'c'+rid(),title:'Chapter '+(book().chapters.length+1),text:''};book().chapters.push(c);selCh=c.id;save();renderAll();$('#chTitle').select()};
+$('#hBars').onclick=e=>{const t=e.target.closest('[data-c]');if(t){selCh=t.dataset.c;location.hash='chapters';renderChapters()}};
+
+/* ---------- expand tab ---------- */
+function chOptions(el,anyLabel){
+  const v=el.value;
+  el.innerHTML=book().chapters.map((c,i)=>`<option value="${esc(c.id)}">${i+1}. ${esc(c.title||'Untitled')}</option>`).join('')+`<option value="">${anyLabel}</option>`;
+  if(el.dataset.ready&&[...el.options].some(o=>o.value===v))el.value=v;
+  el.dataset.ready=1;
+}
+function renderFocus(){const k=KINDS[book().kind]||KINDS.other,v=$('#exFocus').value;$('#exFocus').innerHTML='<option value="">All areas</option>'+k.focus.map(f=>`<option>${esc(f)}</option>`).join('');if(k.focus.includes(v))$('#exFocus').value=v}
+const gHost=()=>chap($('#exCh').value)||(book().scratch=book().scratch||{});
+function loadExpand(){const c=chap($('#exCh').value);$('#exText').value=c?c.text:(book().scratch&&book().scratch.text||'');renderGuide()}
+$('#exCh').onchange=loadExpand;
+$('#exText').oninput=e=>{if(!chap($('#exCh').value)){book().scratch=book().scratch||{};book().scratch.text=e.target.value;save()}};
+function renderExpand(){chOptions($('#exCh'),'Any passage (paste below)');renderFocus();loadExpand()}
+
+$('#exGo').onclick=async e=>{
+  const b=book(),text=$('#exText').value.trim(),btn=e.currentTarget,c=chap($('#exCh').value);
+  if(text.length<60){$('#exOut').innerHTML='<p class="err card">Pick a chapter with some text, or paste at least a few sentences.</p>';return}
+  const s=await getAI();if(!s)return;
+  const n=+$('#exN').value,focus=$('#exFocus').value,k=KINDS[b.kind]||KINDS.other;
+  busyBtn(btn,'#exLoad',true,'Reading your pages…');
+  try{
+    const r=await s.json(`You are a developmental editor working closely with the author of this book.\n\n${ctx(b,c&&c.id)}\n\nPASSAGE TO DEVELOP${c?` (chapter: "${c.title}")`:''}:\n---\n${text.slice(0,24000)}\n---\n${focus?`\nFocus especially on: ${focus}.\n`:''}\nProduce an expansion guide. Identify exactly ${n} places in this passage with the most room to grow. For each:\n- title: a short name for the area\n- type: one of ${TAGS.split('|').join(', ')} (STORY needs a memory or event, SCENE needs a dramatised moment, CHARACTER needs a person made real, CONCEPT needs deeper explanation, EMOTION needs vulnerability, EVIDENCE needs examples or proof, CONTEXT needs background)\n- reference: a short quote or close paraphrase from the passage\n- why_expand: one sentence on why this area can grow\n- recording_prompt: one sentence the author reads aloud before answering on a voice memo\n- questions: 3–5 questions, each with a hint under 10 words\n\nQuestion style for this ${k.label.toLowerCase()}: ${k.ask}\nEvery question must be specific to this book, its people and its material — never a generic writing prompt. Use only facts given; don't invent events.\n\nReturn only JSON: {"summary":{"primary_theme":"string","overall_note":"one or two sentences"},"areas":[{"title":"","type":"","reference":"","why_expand":"","recording_prompt":"","questions":[{"q":"","hint":""}]}]}`,{modelTier:'complex'});
+    if(!r||!Array.isArray(r.areas)||!r.areas.length)throw{message:'the guide came back empty.'};
+    const h=gHost();
+    h.guide={focus,at:Date.now(),summary:r.summary||{},areas:r.areas.map(a=>({title:String(a.title||''),type:TAGNAME[a.type]?a.type:'STORY',reference:String(a.reference||''),why_expand:String(a.why_expand||''),recording_prompt:String(a.recording_prompt||''),questions:(a.questions||[]).map(q=>({q:String(q.q||q),hint:String(q.hint||'')})),response:'',prose:''}))};
+    save();renderHead();renderGuide();
+    $('#exOut').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
+  }catch(err){$('#exOut').innerHTML=`<p class="err card">${esc(errText(err))}</p>`}
+  busyBtn(btn,'#exLoad',false);
+};
+
+function renderGuide(){
+  const g=gHost().guide;
+  if(!g){$('#exOut').innerHTML='';return}
+  const c=chap($('#exCh').value);
+  $('#exOut').innerHTML=`<div class="card"><div class="sum"><div class="big">${g.areas.length}</div><div><h3>${esc(g.summary.primary_theme||'Expansion guide')}</h3><p class="hint" style="margin:6px 0 0">${esc(g.summary.overall_note||'')}${g.focus?' Focus: '+esc(g.focus)+'.':''}</p></div></div>
+  ${g.areas.map((a,i)=>`<article class="area ${esc(a.type)}"><header><h3>${i+1}. ${esc(a.title)}</h3><span class="tag">${esc(TAGNAME[a.type]||a.type)}</span></header>
+   ${a.reference?`<blockquote>${esc(a.reference)}</blockquote>`:''}<p class="hint">${esc(a.why_expand)}</p>
+   <div class="prompt"><b>Recording prompt</b>${esc(a.recording_prompt)}</div>
+   <ol class="qs">${a.questions.map(q=>`<li>${esc(q.q)}${q.hint?`<small>${esc(q.hint)}</small>`:''}</li>`).join('')}</ol>
+   <label>Your answer: write, or paste a voice-memo transcript<textarea rows="4" data-resp="${i}">${esc(a.response)}</textarea></label>
+   <div class="row"><button class="btn sm pri ai" data-shape="${i}">Shape into prose</button><button class="btn sm" data-rec="${i}">Answer in Record mode</button><span class="load" id="al${i}"></span></div>
+   <div data-prose="${i}">${proseBlock(a.prose,c,'a'+i)}</div></article>`).join('')}
+  <div class="row"><button class="btn" id="gCopy">Copy all questions</button><button class="btn" id="gDl" hidden>Download guide</button><button class="btn" id="gClear">Clear guide</button></div></div>`;
+  $('#gDl').hidden=!dl;
+}
+function proseBlock(p,c,key){if(!p)return'';return`<div class="prose">${esc(p)}</div><div class="row" style="margin-top:10px"><button class="btn sm" data-copy="${key}">Copy</button>${c?`<button class="btn sm" data-append="${key}">Add to end of “${esc(c.title||'chapter')}”</button>`:''}</div>`}
+function guideText(g,title){return`${title}\n\n`+g.areas.map((a,i)=>`${i+1}. ${a.title} [${TAGNAME[a.type]||a.type}]\n"${a.reference}"\nRecording prompt: ${a.recording_prompt}\n`+a.questions.map((q,j)=>`  Q${j+1}: ${q.q}`).join('\n')+(a.response?`\nAnswer:\n${a.response}`:'')).join('\n\n')}
+$('#exOut').addEventListener('input',e=>{const i=e.target.dataset.resp;if(i==null)return;gHost().guide.areas[+i].response=e.target.value;save()});
+$('#exOut').addEventListener('click',async e=>{
+  const g=gHost().guide,c=chap($('#exCh').value),t=e.target;
+  if(t.id==='gCopy'){copy(guideText(g,(c?c.title:'Passage')+' — expansion guide'))}
+  else if(t.id==='gDl'){saveFile(`${slug(book().title)}-${slug(c?c.title:'passage')}-guide.md`,'# '+guideText(g,(c?c.title:'Passage')+' — expansion guide'))}
+  else if(t.id==='gClear'){confirmBox('Clear this expansion guide and its answers?',()=>{delete gHost().guide;save();renderHead();renderGuide()},'Clear')}
+  else if(t.dataset.rec!=null){const a=g.areas[+t.dataset.rec];$('#rcCh').value=c?c.id:'';$('#rcQ').value=a.recording_prompt;$('#rcT').value=a.response;$('#rcOut').innerHTML='';location.hash='record'}
+  else if(t.dataset.copy){copy(g.areas[+t.dataset.copy.slice(1)].prose)}
+  else if(t.dataset.append){appendTo(c,g.areas[+t.dataset.append.slice(1)].prose)}
+  else if(t.dataset.shape!=null){
+    const i=+t.dataset.shape,a=g.areas[i];
+    if(!a.response.trim()){toast('Write or paste an answer first');return}
+    const s=await getAI();if(!s)return;
+    busyBtn(t,'#al'+i,true,'Shaping…');
+    const box=document.querySelector(`[data-prose="${i}"]`);
+    try{
+      const r=await s(shapePrompt(a.recording_prompt+'\n'+a.questions.map(q=>q.q).join('\n'),a.response,c),{onText:({text})=>{box.innerHTML=`<div class="prose">${esc(text)}</div>`}});
+      a.prose=r.text.trim();save();box.innerHTML=proseBlock(a.prose,c,'a'+i);
+    }catch(err){box.innerHTML=`<p class="err">${esc(errText(err))}</p>`}
+    busyBtn(t,'#al'+i,false);
+  }
+});
+
+function shapePrompt(q,t,c){
+  const b=book(),k=KINDS[b.kind]||KINDS.other;
+  return`You are a developmental editor shaping an author's spoken or rough answers into manuscript prose.\n\n${ctx(b)}\n\nThe author answered:\nQUESTION: ${q}\n\nRAW ANSWER:\n${t}\n\nShape this into manuscript-ready prose for the book${c?` (it belongs in the chapter "${c.title}")`:''}.\nRules:\n- Keep the author's voice as described above. Tighten it; don't polish it into someone else.\n- Cut filler, false starts and repetition. Keep every fact, feeling and specific detail.\n- If a casual phrase is doing real work, keep it.\n- Don't invent facts, names, dates, dialogue or quotes that aren't in the answer.\n- Keep the point of view.${k.shape?'\n- '+k.shape:''}\n- 2–4 paragraphs unless the material needs more.\nReturn only the prose, no heading or preamble.`;
+}
+function appendTo(c,p){if(!c||!p)return;c.text=(c.text.trim()?c.text.trimEnd()+'\n\n':'')+p;save();renderHead();if($('#exCh').value===c.id&&location.hash==='#expand')$('#exText').value=c.text;toast('Added to “'+(c.title||'chapter')+'”')}
+
+/* ---------- record tab ---------- */
+let lastProse='';
+function renderRecord(){chOptions($('#rcCh'),'The whole book');renderHist()}
+function renderHist(){
+  const r=book().record;
+  $('#rcHist').innerHTML=r.length?r.slice().reverse().map(x=>`<li><button data-h="${esc(x.id)}"><span>${esc(x.q)}<small>${esc((chap(x.chapterId)||{}).title||'Whole book')} · ${new Date(x.at).toLocaleDateString()}</small></span></button></li>`).join(''):'<li class="empty">Answers you shape into prose are kept here.</li>';
+}
+$('#rcHist').onclick=e=>{const t=e.target.closest('[data-h]');if(!t)return;const x=book().record.find(r=>r.id===t.dataset.h);if(!x)return;$('#rcCh').value=x.chapterId||'';$('#rcQ').value=x.q;$('#rcT').value=x.transcript;lastProse=x.prose;showProse()};
+function showProse(){const c=chap($('#rcCh').value);$('#rcOut').innerHTML=proseBlock(lastProse,c,'r')}
+$('#rcOut').onclick=e=>{const t=e.target;if(t.dataset.copy)copy(lastProse);if(t.dataset.append)appendTo(chap($('#rcCh').value),lastProse)};
+$('#rcGet').onclick=async e=>{
+  const b=book(),c=chap($('#rcCh').value),btn=e.currentTarget,k=KINDS[b.kind]||KINDS.other;
+  const s=await getAI();if(!s)return;
+  busyBtn(btn,'#rcLoad',true,'Finding a question…');
+  const prev=b.record.slice(-15).map(r=>'- '+r.q).join('\n');
+  try{
+    const r=await s(`You are a developmental editor interviewing an author to draw out material for their book.\n\n${ctx(b)}\n${c?`\nCHAPTER IN FOCUS: "${c.title}"\n${c.text.slice(0,8000)}\n`:''}\nWrite ONE question for the author to answer out loud on a voice memo, for about three minutes${c?`, to deepen the chapter "${c.title}"`:''}. ${k.ask} Name the actual people, places, ideas or moments from the material above, and ask for a scene or concrete example rather than an opinion.${prev?`\nDon't repeat or closely echo these earlier questions:\n${prev}`:''}\nReturn only the question, in one to three sentences.`,{cache:false});
+    $('#rcQ').value=r.text.trim();$('#rcT').value='';$('#rcOut').innerHTML='';lastProse='';
+  }catch(err){$('#rcOut').innerHTML=`<p class="err">${esc(errText(err))}</p>`}
+  busyBtn(btn,'#rcLoad',false);
+};
+$('#rcShape').onclick=async e=>{
+  const q=$('#rcQ').value.trim(),t=$('#rcT').value.trim(),c=chap($('#rcCh').value),btn=e.currentTarget;
+  if(!t){toast('Add your answer first');return}
+  const s=await getAI();if(!s)return;
+  busyBtn(btn,'#rcLoad',true,'Shaping into prose…');
+  try{
+    const r=await s(shapePrompt(q||'(open reflection)',t,c),{onText:({text})=>{$('#rcOut').innerHTML=`<div class="prose">${esc(text)}</div>`}});
+    lastProse=r.text.trim();showProse();
+    book().record.push({id:'r'+rid(),q:q||'Open reflection',chapterId:c?c.id:'',transcript:t,prose:lastProse,at:Date.now()});
+    save();renderHead();renderHist();
+  }catch(err){$('#rcOut').innerHTML=`<p class="err">${esc(errText(err))}</p>`}
+  busyBtn(btn,'#rcLoad',false);
+};
+$('#rcFollow').onclick=async e=>{
+  const q=$('#rcQ').value.trim(),t=$('#rcT').value.trim(),btn=e.currentTarget;
+  if(!t){toast('Add your answer first');return}
+  const s=await getAI();if(!s)return;
+  busyBtn(btn,'#rcLoad',true,'Going deeper…');
+  try{
+    const r=await s(`You are a developmental editor interviewing an author.\n\n${ctx(book())}\n\nThe author answered:\nQUESTION: ${q}\nANSWER: ${t}\n\nWrite ONE follow-up question that goes deeper into the most important thing they touched on but didn't fully unpack. Make it specific to what they actually said. One sentence. Return only the question.`,{cache:false});
+    $('#rcQ').value=r.text.trim();$('#rcT').value='';$('#rcOut').innerHTML='';lastProse='';toast('New follow-up question ready');
+  }catch(err){$('#rcOut').innerHTML=`<p class="err">${esc(errText(err))}</p>`}
+  busyBtn(btn,'#rcLoad',false);
+};
+$('#rcCh').onchange=()=>{if(lastProse)showProse()};
+
+/* dictation */
+(d=>{
+  if(!d)return;dict=d;const m=$('#mic');m.hidden=false;
+  d.onPartial(({text})=>{$('#micLive').textContent=text});
+  d.onFinal(({text})=>{const t=$('#rcT');t.value=(t.value&&!/\s$/.test(t.value)?t.value+' ':t.value)+text;$('#micLive').textContent=''});
+  d.onState(({state})=>{const on=state==='listening';m.setAttribute('aria-pressed',on);m.textContent=on?'Stop':'Speak my answer';if(!on)$('#micLive').textContent=''});
+  m.onclick=()=>{
+    if(m.getAttribute('aria-pressed')==='true'){d.stop().catch(()=>{});return}
+    d.start().catch(()=>toast('The microphone could not start. You can still type or paste.'));
+  };
+})(makeDictation());
+
+/* ---------- sources tab ---------- */
+function renderQuotes(){const q=book().quotes;$('#qList').innerHTML=q.length?q.map((x,i)=>`<li><span>${esc(x)}</span><button class="btn sm" data-qd="${i}">Remove</button></li>`).join(''):'<li class="empty" style="font-style:normal;font-family:inherit">No quotes yet.</li>'}
+$('#qForm').onsubmit=e=>{e.preventDefault();const v=$('#qIn').value.trim();if(!v)return;book().quotes.push(v);$('#qIn').value='';save();renderQuotes()};
+$('#qList').onclick=e=>{const i=e.target.dataset.qd;if(i==null)return;book().quotes.splice(+i,1);save();renderQuotes()};
+
+/* ---------- export / misc ---------- */
+const slug=t=>String(t||'book').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40)||'book';
+function bookMd(b){
+  let s=`# ${b.title}\n${b.subtitle?`\n_${b.subtitle}_\n`:''}${b.author?`\nby ${b.author}\n`:''}`;
+  b.chapters.forEach((c,i)=>{s+=`\n\n## ${i+1}. ${c.title}\n\n${c.text}\n`;if(c.guide)s+='\n### Expansion guide\n\n'+guideText(c.guide,'').trim()+'\n'});
+  if(b.record.length)s+='\n\n## Recorded answers\n'+b.record.map(r=>`\n### ${r.q}\n\n${r.prose}\n`).join('');
+  return s;
+}
+async function copy(t){try{await navigator.clipboard.writeText(t);toast('Copied')}catch(e){toast('Copy was blocked in this view')}}
+async function saveFile(name,data){if(!dl)return copy(data);try{await dl.save({filename:name,data});toast('Saved '+name)}catch(e){if(e&&e.code!=='declined')toast('Could not save the file')}}
+$('#bkExport').onclick=()=>saveFile(slug(book().title)+'.md',bookMd(book()));
+$('#bookSel').onchange=e=>{cur=e.target.value;selCh=null;renderAll();loadChat()};
+$('#bkNew').onclick=()=>{const b=blank();books.unshift(b);cur=b.id;selCh=null;save(b);renderAll();location.hash='book';setTimeout(()=>{const t=document.querySelector('[data-f=title]');t.focus();t.select()},50)};
+$('#bkDel').onclick=()=>{const b=book();confirmBox(`Delete “${b.title||'Untitled book'}”, its chapters, guides and recorded answers? This can't be undone.`,()=>removeBook(b.id))};
+let onYes=null;
+function confirmBox(msg,fn,label='Delete'){$('#dlgMsg').textContent=msg;$('#dlgYes').textContent=label;onYes=fn;$('#dlg').showModal()}
+$('#dlgYes').onclick=()=>{$('#dlg').close();if(onYes)onYes();onYes=null};
+$('#dlgNo').onclick=()=>$('#dlg').close();
+
+/* ---------- Ask Claude ---------- */
+const chatLog=$('#chatLog');let chatBusy=false,chatFor=null;
+function md(t){
+  const blocks=esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').split(/\n{2,}/);
+  return blocks.map(b=>{const ls=b.split('\n');
+    if(ls.every(l=>/^\s*[-*•] /.test(l)))return'<ul>'+ls.map(l=>'<li>'+l.replace(/^\s*[-*•] /,'')+'</li>').join('')+'</ul>';
+    if(ls.every(l=>/^\s*\d+[.)] /.test(l)))return'<ol>'+ls.map(l=>'<li>'+l.replace(/^\s*\d+[.)] /,'')+'</li>').join('')+'</ol>';
+    return'<p>'+ls.join('<br>')+'</p>'}).join('');
+}
+function bubble(m){const d=document.createElement('div');d.className='msg '+m.role;
+  if(m.role==='user')d.textContent=m.text;else d.innerHTML=md(m.text||'…')+(m.tools&&m.tools.length?'<div class="did">'+m.tools.map(x=>'<span>'+esc(x)+'</span>').join('')+'</div>':'');
+  chatLog.append(d);chatLog.scrollTop=chatLog.scrollHeight;return d}
+const STARTERS=['Read my book and tell me what it needs most','Draft the next chapter in my voice','Suggest a chapter outline and add it','Tighten chapter 1 without losing any details'];
+function chatEmpty(){chatLog.innerHTML='<div class="chat-empty"><p>Claude can read and change this book: outline it, draft and rewrite chapters, research facts, and fill in the details. Try:</p>'+STARTERS.map(x=>'<button type="button" data-start="'+esc(x)+'">'+esc(x)+'</button>').join('')+'</div>'}
+async function loadChat(){
+  if($('#chat').hidden)return;
+  const b=book();$('#chatBook').textContent=b.title||'Untitled book';chatFor=b.id;
+  if(b.sample||mode!=='db'){chatEmpty();return}
+  chatLog.innerHTML='<p class="chat-empty">Loading…</p>';
+  try{const r=await post(BASE+'/api',{action:'chat',id:b.id});if(chatFor!==b.id)return;chatLog.innerHTML='';if(!r.messages.length)chatEmpty();else r.messages.forEach(bubble)}
+  catch(e){chatLog.innerHTML='';chatEmpty()}
+}
+function viewing(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'chapters';const c=chap(selCh);return v+' tab'+(c&&(v==='chapters'||v==='expand')?', chapter "'+(c.title||'Untitled')+'" (id '+c.id+')':'')}
+function setWorking(on){chatBusy=on;document.body.classList.toggle('claude-working',on);['main','.top .row','.tabs'].forEach(q=>{const el=$(q);if(el)el.inert=on});$('#chatSend').disabled=on;$('#chatNew').disabled=on}
+async function sendChat(text){
+  text=text.trim();if(!text||chatBusy)return;
+  if(mode!=='db'){toast(MS.dbError||'Saving is off');return}
+  if(!MS.ai){$('#chatSt').textContent='Claude isn\'t connected yet: add ANTHROPIC_API_KEY in Vercel.';return}
+  const b=book();if(chatLog.querySelector('.chat-empty'))chatLog.innerHTML='';
+  bubble({role:'user',text});$('#chatIn').value='';
+  setWorking(true);$('#chatSt').textContent='Saving the book…';
+  const reply={role:'assistant',text:'',tools:[]};const el=bubble(reply);
+  try{
+    await flush(b);renderHead();
+    $('#chatSt').textContent='Claude is thinking…';
+    let err=null;
+    await lines(BASE+'/chat',{id:b.id,message:text,viewing:viewing()},e=>{
+      if(e.t==='text'){reply.text+=e.d;$('#chatSt').textContent='Claude is writing…'}
+      else if(e.t==='tool'){reply.tools.push(e.label);$('#chatSt').textContent=e.label+'…'}
+      else if(e.t==='status')$('#chatSt').textContent=e.label;
+      else if(e.t==='book'){const i=books.findIndex(x=>x.id===e.book.id);if(i>=0)books[i]=e.book;renderAll()}
+      else if(e.t==='error')err=e.msg;
+      el.innerHTML=md(reply.text.trim()||'…')+(reply.tools.length?'<div class="did">'+reply.tools.map(x=>'<span>'+esc(x)+'</span>').join('')+'</div>':'');
+      chatLog.scrollTop=chatLog.scrollHeight;
+    });
+    $('#chatSt').textContent=err?err:'';
+  }catch(e){$('#chatSt').textContent='Something went wrong: '+(e.message||'try again.')}
+  setWorking(false);
+}
+$('#askBtn').onclick=()=>{$('#chat').hidden=false;document.body.classList.add('chat-open');loadChat();setTimeout(()=>$('#chatIn').focus(),50)};
+$('#chatClose').onclick=()=>{$('#chat').hidden=true;document.body.classList.remove('chat-open')};
+$('#chatForm').onsubmit=e=>{e.preventDefault();sendChat($('#chatIn').value)};
+$('#chatIn').onkeydown=e=>{if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){e.preventDefault();sendChat($('#chatIn').value)}};
+chatLog.onclick=e=>{const t=e.target.closest('[data-start]');if(t)sendChat(t.dataset.start)};
+$('#chatNew').onclick=()=>confirmBox('Start a new chat? The book stays as it is; only this conversation is cleared.',async()=>{try{if(!book().sample)await post(BASE+'/api',{action:'clear',id:book().id});chatEmpty()}catch(e){toast('Not cleared: '+(e.message||''))}},'New chat');
+
+/* ---------- routing ---------- */
+const VIEWS=['book','chapters','expand','record','sources'];
+function route(){
+  const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'chapters';
+  VIEWS.forEach(n=>{$('#v-'+n).hidden=n!==v;const a=document.querySelector(`.tabs a[href="#${n}"]`);if(n===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+}
+function renderAll(){renderHead();renderBook();renderChapters();renderExpand();renderRecord();renderQuotes()}
+addEventListener('hashchange',route);
+route();boot();
+getAI();
+}
+</script>
+</body>
+</html>

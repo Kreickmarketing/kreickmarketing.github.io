@@ -58,6 +58,7 @@ const nextConfig: NextConfig = {
   outputFileTracingIncludes: {
     "/apps/studio/builder": ["./docs/prototypes/studio-builder/studio-builder.html", "./styles/*.css"],
     "/apps/crm": ["./docs/prototypes/crm/crm.html"],
+    "/apps/manuscript": ["./docs/prototypes/manuscript/manuscript.html"],
   },
 };
 

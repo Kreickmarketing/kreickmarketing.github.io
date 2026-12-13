@@ -11,6 +11,7 @@ export const APPS: AppCard[] = [
   { key: "interview", name: "Interview", href: "/apps/interview", blurb: "Interview drill" },
   { key: "create", name: "Create", href: "/apps/create", blurb: "FigCraft and the Craft apps" },
   { key: "drive", name: "Drive", href: "/apps/drive", blurb: "Every file, in folders" },
+  { key: "manuscript", name: "Manuscript", href: "/apps/manuscript", blurb: "Write books with Claude", fullLoad: true },
   // Until the products are moved into the CRM by hand; then remove this card.
   { key: "products", name: "Products", href: "/apps/crm/products", blurb: "Price list" },
   { key: "socialstudio", name: "Social Studio", href: "/apps/socialstudio", blurb: "Social posts and calendar", status: "coming", fullLoad: true },
