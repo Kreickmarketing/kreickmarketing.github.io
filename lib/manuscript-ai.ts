@@ -61,6 +61,10 @@ export async function ask(prompt: string, effort: "medium" | "high", onText: (t:
 
 // ─── The book, as the page keeps it ──────────────────────────────────────────────
 
+// Unnumbered sections, as the page's "Add a section" menu has them (manuscript.html SECTIONS), in book order.
+export const SECTIONS: Record<string, string> = { endorse: "Endorsements", foreword: "Foreword", preface: "Preface", thanks: "Special thanks", intro: "Introduction", prologue: "Prologue", epilogue: "Epilogue", afterword: "Afterword", ack: "Acknowledgements", author: "About the author" };
+const SEC_FRONT = ["endorse", "foreword", "preface", "thanks", "intro", "prologue"];
+
 export type Chapter = { id: string; title: string; text: string; sec?: string; guide?: { summary?: { primary_theme?: string } ; areas?: unknown[] } };
 export type Book = {
   id: string; title: string; subtitle?: string; author?: string; kind?: string; audience?: string; premise?: string;
@@ -99,9 +103,9 @@ const TOOLS: Anthropic.Beta.BetaToolUnion[] = [
   },
   {
     name: "add_chapter",
-    description: "Add a new chapter. position is 1-based; leave it out to add at the end.",
+    description: "Add a new chapter. position is 1-based; leave it out to add at the end. For an unnumbered section (Foreword, Introduction, Endorsements …) send section: it goes in its usual place unless you send position, and its title defaults to the section's name. Each section can be in the book once.",
     eager_input_streaming: true,
-    input_schema: { type: "object", properties: { title: str, text: str, position: { type: "integer" } }, required: ["title", "text"], additionalProperties: false },
+    input_schema: { type: "object", properties: { title: str, text: str, position: { type: "integer" }, section: { type: "string", enum: Object.keys(SECTIONS) } }, required: ["text"], additionalProperties: false },
   },
   {
     name: "write_chapter",
@@ -175,6 +179,7 @@ const LIBRARY_TOOLS: Anthropic.Beta.BetaToolUnion[] = [
 const SYSTEM = `You are Claude, the writing partner built into Manuscript studio, ClearMark's book-writing app. The author talks to you while working on one book at a time. You act like a skilled developmental editor and ghostwriter: you plan books, outline chapters, draft and revise prose, ask the questions that draw out missing material, research facts, and keep the book organized.
 
 How you work:
+- Sections: Endorsements, Foreword, Preface, Special thanks, Introduction, Prologue (before the chapters) and Epilogue, Afterword, Acknowledgements, About the author (after) are unnumbered sections, not chapters. Add one with add_chapter and section; get_book marks them. Chapter numbers count chapters only.
 - You change the book only through your tools. When the author asks for writing, put it in the book (add_chapter or write_chapter) instead of only pasting it in chat, unless they ask to see it first.
 - Read before you edit: call get_book at the start of a conversation, and read_chapter before rewriting a chapter. Each message may start with a note saying what the author is looking at.
 - Keep the author's voice as the book describes it. Tighten; don't turn them into someone else.
@@ -198,7 +203,12 @@ export function runTool(book: Book, name: string, input: unknown): { result: str
   if (!ok(input)) return bad("The tool input wasn't readable. Send it again.");
   const find = (id: unknown) => book.chapters.findIndex((c) => c.id === id);
   const pos = (p: unknown, len: number) => (typeof p === "number" && Number.isFinite(p) ? Math.min(Math.max(1, Math.round(p)), len) - 1 : len - 1);
-  const name1 = (i: number) => `${i + 1}. ${book.chapters[i].title || "Untitled"}`;
+  // Chapters as the page numbers them: sections (Foreword …) carry no number.
+  const name1 = (i: number) => {
+    const c = book.chapters[i];
+    if (c.sec && SECTIONS[c.sec]) return c.title || SECTIONS[c.sec];
+    return `${book.chapters.slice(0, i + 1).filter((x) => !(x.sec && SECTIONS[x.sec])).length}. ${c.title || "Untitled"}`;
+  };
 
   switch (name) {
     case "get_book": {
@@ -233,10 +243,20 @@ export function runTool(book: Book, name: string, input: unknown): { result: str
       return { result: `Updated: ${changed.join(", ")}.`, label: `Updated the book's ${changed.join(", ")}`, changed: true };
     }
     case "add_chapter": {
-      if (typeof input.title !== "string" || typeof input.text !== "string") return bad("title and text must be text.");
-      const at = input.position === undefined ? book.chapters.length : pos(input.position, book.chapters.length + 1);
-      book.chapters.splice(at, 0, { id: rid(), title: input.title.slice(0, 300), text: input.text.slice(0, 400000) });
-      return { result: `Added as chapter ${name1(at)} [id ${book.chapters[at].id}].`, label: `Added chapter ${name1(at)}`, changed: true };
+      const sec = typeof input.section === "string" ? input.section : undefined;
+      if (sec !== undefined && !SECTIONS[sec]) return bad(`section must be one of: ${Object.keys(SECTIONS).join(", ")}.`);
+      if (sec && book.chapters.some((c) => c.sec === sec)) return bad(`The book already has ${SECTIONS[sec]}. Use write_chapter to change it.`);
+      if (!sec && typeof input.title !== "string") return bad("A chapter needs a title.");
+      if ((input.title !== undefined && typeof input.title !== "string") || typeof input.text !== "string") return bad("title and text must be text.");
+      const ch = book.chapters, ord = Object.keys(SECTIONS), isSec = (c?: Chapter) => !!(c?.sec && SECTIONS[c.sec]);
+      let at: number;
+      if (input.position !== undefined) at = pos(input.position, ch.length + 1);
+      else if (sec && SEC_FRONT.includes(sec)) { at = 0; while (at < ch.length && isSec(ch[at]) && SEC_FRONT.includes(ch[at].sec!) && ord.indexOf(ch[at].sec!) <= ord.indexOf(sec)) at++; }
+      else { at = ch.length; while (at > 0 && isSec(ch[at - 1]) && !SEC_FRONT.includes(ch[at - 1].sec!) && (!sec || ord.indexOf(ch[at - 1].sec!) > ord.indexOf(sec))) at--; }
+      const title = (typeof input.title === "string" && input.title.trim() ? input.title : SECTIONS[sec!]).slice(0, 300);
+      ch.splice(at, 0, { id: rid(), title, text: input.text.slice(0, 400000), ...(sec ? { sec } : {}) });
+      if (sec) return { result: `Added ${SECTIONS[sec]} at position ${at + 1} [id ${ch[at].id}].`, label: `Added ${SECTIONS[sec]}`, changed: true };
+      return { result: `Added as chapter ${name1(at)} [id ${ch[at].id}].`, label: `Added chapter ${name1(at)}`, changed: true };
     }
     case "write_chapter": {
       const i = find(input.chapter_id);
