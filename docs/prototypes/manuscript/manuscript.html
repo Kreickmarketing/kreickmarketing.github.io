@@ -25,6 +25,7 @@
 --teal:light-dark(var(--tidal-azure),var(--glacial-cyan));--violet:light-dark(var(--aegean),#7FA9DA);--focus:var(--tidal-azure)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:300 16px/1.55 Saira,system-ui,sans-serif;overflow-x:clip}
 b,strong{font-weight:700}
 h1,h2,h3{font-family:Saira,system-ui,sans-serif;font-weight:200;line-height:.95;letter-spacing:-.02em;margin:0}
@@ -148,6 +149,7 @@ body.chat-open #askBtn{display:none}
 .msg.assistant p{margin:0 0 8px}.msg.assistant p:last-child{margin:0}
 .msg.assistant ul,.msg.assistant ol{margin:0 0 8px;padding-left:1.3em}
 .msg .did{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.msg.user .did span{background:rgba(255,255,255,.16);color:var(--white)}
 .msg .did span{font-size:.75rem;font-weight:500;padding:3px 10px;border-radius:999px;background:color-mix(in srgb,var(--tidal-azure) 14%,transparent);color:var(--ink)}
 .chat-empty{color:var(--muted);font-size:.95rem}
 .chat-empty button{display:block;width:100%;text-align:left;margin-top:8px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font:inherit;color:var(--ink);cursor:pointer}
@@ -155,6 +157,12 @@ body.chat-open #askBtn{display:none}
 #chatForm{border-top:1px solid var(--line);padding:12px 14px calc(12px + env(safe-area-inset-bottom,0px));display:grid;gap:8px}
 #chatIn{margin:0;min-height:72px;max-height:40vh}
 #chatSt{font-size:.85rem;color:var(--muted);min-height:1.2em}
+#chatFiles{margin:0}
+#chatFiles span{display:inline-flex;align-items:center;gap:6px;font-size:.82rem}
+#chatFiles span.up{opacity:.6}
+#chatFiles button{border:0;background:none;padding:0 2px;font:inherit;font-size:1rem;line-height:1;cursor:pointer;color:var(--ink)}
+#chatMic[aria-pressed=true]{background:var(--acc);color:var(--accink);border-color:var(--acc)}
+#chat.drop{outline:3px dashed var(--tidal-azure);outline-offset:-10px}
 body.claude-working main,body.claude-working .top .row,body.claude-working .tabs{opacity:.6}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -292,7 +300,10 @@ body.claude-working main,body.claude-working .top .row,body.claude-working .tabs
   <header><div><h2>Ask Claude</h2><small id="chatBook"></small></div><div class="row"><button class="btn ghost sm" id="chatNew" type="button">New chat</button><button class="btn ghost sm" id="chatClose" type="button">Close</button></div></header>
   <div id="chatLog" aria-live="polite"></div>
   <form id="chatForm"><label class="sr" for="chatIn">Message Claude</label><textarea id="chatIn" rows="3" placeholder="Ask Claude to outline, draft, rewrite, research or organize this book"></textarea>
-  <div class="row sb"><span id="chatSt"></span><button class="btn pri" id="chatSend">Send</button></div></form>
+  <div id="chatFiles" class="did" hidden></div>
+  <input type="file" id="chatFile" multiple accept=".pdf,.docx,.txt,.md,.vtt,.srt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain,text/markdown,text/vtt" hidden>
+  <div class="row sb"><div class="row"><button class="btn sm" id="chatAttach" type="button">Attach</button><button class="btn sm" id="chatMic" type="button" aria-pressed="false" hidden>Speak</button></div><button class="btn pri" id="chatSend">Send</button></div>
+  <span id="chatSt"></span></form>
 </aside>
 <dialog id="dlg"><p id="dlgMsg"></p><div class="row" style="justify-content:flex-end"><button class="btn" value="no" id="dlgNo">Cancel</button><button class="btn pri" id="dlgYes">Delete</button></div></dialog>
 <div id="toast" role="status"></div>
@@ -673,10 +684,10 @@ function md(t){
     return'<p>'+ls.join('<br>')+'</p>'}).join('');
 }
 function bubble(m){const d=document.createElement('div');d.className='msg '+m.role;
-  if(m.role==='user')d.textContent=m.text;else d.innerHTML=md(m.text||'…')+(m.tools&&m.tools.length?'<div class="did">'+m.tools.map(x=>'<span>'+esc(x)+'</span>').join('')+'</div>':'');
+  if(m.role==='user'){d.textContent=m.text;if(m.tools&&m.tools.length){const t=document.createElement('div');t.className='did';t.innerHTML=m.tools.map(x=>'<span>'+esc(x)+'</span>').join('');d.append(t)}}else d.innerHTML=md(m.text||'…')+(m.tools&&m.tools.length?'<div class="did">'+m.tools.map(x=>'<span>'+esc(x)+'</span>').join('')+'</div>':'');
   chatLog.append(d);chatLog.scrollTop=chatLog.scrollHeight;return d}
 const STARTERS=['Read my book and tell me what it needs most','Draft the next chapter in my voice','Suggest a chapter outline and add it','Tighten chapter 1 without losing any details'];
-function chatEmpty(){chatLog.innerHTML='<div class="chat-empty"><p>Claude can read and change this book: outline it, draft and rewrite chapters, research facts, and fill in the details. Try:</p>'+STARTERS.map(x=>'<button type="button" data-start="'+esc(x)+'">'+esc(x)+'</button>').join('')+'</div>'}
+function chatEmpty(){chatLog.innerHTML='<div class="chat-empty"><p>Claude can read and change this book: outline it, draft and rewrite chapters, research facts, and fill in the details. Attach Word, PDF or transcript files with Attach, or drop them here. Try:</p>'+STARTERS.map(x=>'<button type="button" data-start="'+esc(x)+'">'+esc(x)+'</button>').join('')+'</div>'}
 async function loadChat(){
   if($('#chat').hidden)return;
   const b=book();$('#chatBook').textContent=b.title||'Untitled book';chatFor=b.id;
@@ -687,19 +698,54 @@ async function loadChat(){
 }
 function viewing(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'chapters';const c=chap(selCh);return v+' tab'+(c&&(v==='chapters'||v==='expand')?', chapter "'+(c.title||'Untitled')+'" (id '+c.id+')':'')}
 function setWorking(on){chatBusy=on;document.body.classList.toggle('claude-working',on);['main','.top .row','.tabs'].forEach(q=>{const el=$(q);if(el)el.inert=on});$('#chatSend').disabled=on;$('#chatNew').disabled=on}
+/* Files for the next message: uploaded to Drive (Manuscript folder) as soon as they are picked. */
+let pending=[];
+function drawFiles(){const box=$('#chatFiles');box.hidden=!pending.length;box.innerHTML=pending.map((f,i)=>'<span class="'+(f.id?'':'up')+'">'+esc(f.name)+(f.id?'':' (uploading…)')+'<button type="button" data-rm="'+i+'" aria-label="Remove '+esc(f.name)+'">×</button></span>').join('')}
+async function addFiles(list){
+  for(const file of list){
+    const f={name:file.name,id:null};pending.push(f);drawFiles();
+    try{
+      const st=await post(BASE+'/api',{action:'upload-url',name:file.name,size:file.size});
+      const form=new FormData();form.append('cacheControl','3600');form.append('',file);
+      const r=await fetch(st.uploadUrl,{method:'PUT',headers:{'x-upsert':'false'},body:form});
+      if(!r.ok)throw{message:'the upload didn\'t go through.'};
+      const a=await post(BASE+'/api',{action:'attach',file:st.file,path:st.path,name:file.name,type:file.type,size:file.size});
+      f.id=a.id;
+    }catch(e){pending=pending.filter(x=>x!==f);toast(file.name+': '+(e.message||'not uploaded'))}
+    drawFiles();
+  }
+}
+$('#chatAttach').onclick=()=>$('#chatFile').click();
+$('#chatFile').onchange=e=>{addFiles([...e.target.files]);e.target.value=''};
+$('#chatFiles').onclick=e=>{const i=e.target.dataset.rm;if(i!=null){pending.splice(+i,1);drawFiles()}};
+const chatBox=$('#chat');
+chatBox.addEventListener('dragover',e=>{e.preventDefault();chatBox.classList.add('drop')});
+chatBox.addEventListener('dragleave',e=>{if(!chatBox.contains(e.relatedTarget))chatBox.classList.remove('drop')});
+chatBox.addEventListener('drop',e=>{e.preventDefault();chatBox.classList.remove('drop');if(e.dataTransfer.files.length)addFiles([...e.dataTransfer.files])});
+/* Speak into the chat box (the browser's own speech-to-text). */
+(d=>{if(!d)return;const m=$('#chatMic');m.hidden=false;
+  d.onPartial(({text})=>{$('#chatSt').textContent=text});
+  d.onFinal(({text})=>{const t=$('#chatIn');t.value=(t.value&&!/\s$/.test(t.value)?t.value+' ':t.value)+text;$('#chatSt').textContent=''});
+  d.onState(({state})=>{const on=state==='listening';m.setAttribute('aria-pressed',on);m.textContent=on?'Stop':'Speak'});
+  m.onclick=()=>{if(m.getAttribute('aria-pressed')==='true')d.stop();else d.start().catch(()=>toast('The microphone could not start.'))};
+})(makeDictation());
+
 async function sendChat(text){
-  text=text.trim();if(!text||chatBusy)return;
+  text=text.trim();
+  if(pending.some(f=>!f.id)){toast('Wait for the files to finish uploading');return}
+  const files=pending.slice();
+  if((!text&&!files.length)||chatBusy)return;
   if(mode!=='db'){toast(MS.dbError||'Saving is off');return}
   if(!MS.ai){$('#chatSt').textContent='Claude isn\'t connected yet: add ANTHROPIC_API_KEY in Vercel.';return}
   const b=book();if(chatLog.querySelector('.chat-empty'))chatLog.innerHTML='';
-  bubble({role:'user',text});$('#chatIn').value='';
+  bubble({role:'user',text,tools:files.map(f=>f.name)});$('#chatIn').value='';pending=[];drawFiles();
   setWorking(true);$('#chatSt').textContent='Saving the book…';
   const reply={role:'assistant',text:'',tools:[]};const el=bubble(reply);
   try{
     await flush(b);renderHead();
     $('#chatSt').textContent='Claude is thinking…';
     let err=null;
-    await lines(BASE+'/chat',{id:b.id,message:text,viewing:viewing()},e=>{
+    await lines(BASE+'/chat',{id:b.id,message:text,viewing:viewing(),files:files.map(f=>f.id)},e=>{
       if(e.t==='text'){reply.text+=e.d;$('#chatSt').textContent='Claude is writing…'}
       else if(e.t==='tool'){reply.tools.push(e.label);$('#chatSt').textContent=e.label+'…'}
       else if(e.t==='status')$('#chatSt').textContent=e.label;

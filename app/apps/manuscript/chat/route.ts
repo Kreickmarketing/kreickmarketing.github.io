@@ -1,8 +1,9 @@
 import type Anthropic from "@anthropic-ai/sdk";
 import { getCrmMember, getServerSupabase } from "@/lib/supabase-server";
-import { chat, friendly, type Book } from "@/lib/manuscript-ai";
+import { attachmentBlocks, chat, friendly, type Book } from "@/lib/manuscript-ai";
+import { loadFile } from "@/lib/manuscript-files";
 
-// The "Ask Claude" panel. POST { id, message, viewing? } → one JSON object per line:
+// The "Ask Claude" panel. POST { id, message, viewing?, files? (Drive ids from ../api attach) } → one JSON object per line:
 //   { t: "text", d }     Claude's reply as it writes
 //   { t: "tool", label } something Claude did ("Wrote chapter 2. The 4 a.m. Hour")
 //   { t: "book", book }  the book after Claude's changes (only if it changed)
@@ -19,7 +20,8 @@ export async function POST(request: Request) {
   let b: Record<string, unknown>;
   try { b = await request.json(); } catch { return Response.json({ error: "That request isn't readable" }, { status: 400 }); }
   const id = typeof b.id === "string" && ID.test(b.id) ? b.id : null;
-  const text = typeof b.message === "string" ? b.message.trim().slice(0, 100_000) : "";
+  const fileIds = Array.isArray(b.files) ? b.files.filter((f): f is string => typeof f === "string").slice(0, 10) : [];
+  const text = (typeof b.message === "string" ? b.message.trim().slice(0, 100_000) : "") || (fileIds.length ? "I've attached these files." : "");
   if (!id || !text) return Response.json({ error: "Write a message first" }, { status: 400 });
   const viewing = typeof b.viewing === "string" ? b.viewing.replace(/[\]\n]/g, " ").slice(0, 300) : "";
 
@@ -31,14 +33,23 @@ export async function POST(request: Request) {
   book.quotes = Array.isArray(book.quotes) ? book.quotes : [];
   book.record = Array.isArray(book.record) ? book.record : [];
   const history = (Array.isArray(row.chat) ? row.chat : []) as Anthropic.Beta.BetaMessageParam[];
-  const message = viewing ? `[Author is viewing: ${viewing}]\n${text}` : text;
+  const words = viewing ? `[Author is viewing: ${viewing}]\n${text}` : text;
+  const load = (fileId: string) => loadFile(supabase, fileId);
 
   const enc = new TextEncoder();
   const body = new ReadableStream({
     async start(ctrl) {
       const send = (o: object) => { try { ctrl.enqueue(enc.encode(JSON.stringify(o) + "\n")); } catch { /* the page went away; keep working and save */ } };
       try {
-        const r = await chat(history, book, message, send);
+        let message: Parameters<typeof chat>[2] = words;
+        if (fileIds.length) {
+          send({ t: "status", label: "Reading the files…" });
+          const files = await Promise.all(fileIds.map(load));
+          const missing = files.findIndex((f) => !f);
+          if (missing >= 0) { send({ t: "error", msg: "One of the files isn't available any more. Attach it again." }); ctrl.close(); return; }
+          message = [...(await attachmentBlocks(files.map((f) => f!))), { type: "text", text: words }];
+        }
+        const r = await chat(history, book, message, send, load);
         if (r.changed) book.updated = Date.now();
         const { error: saveError } = await supabase.from("manuscript_books")
           .update({ chat: r.history, ...(r.changed ? { data: book, title: String(book.title ?? "").slice(0, 300) } : {}) })
