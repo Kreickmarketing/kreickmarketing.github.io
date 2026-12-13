@@ -152,6 +152,14 @@ body.chat-open #askBtn{display:none}
 .chat-empty{color:var(--muted);font-size:.95rem}
 .chat-empty button{display:block;width:100%;text-align:left;margin-top:8px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font:inherit;color:var(--ink);cursor:pointer}
 .chat-empty button:hover{border-color:var(--ink)}
+#chat header .row{flex-wrap:nowrap;gap:6px}#chat header .btn{white-space:nowrap}#chat header>div:first-child{min-width:0}
+@media(max-width:480px){#chat header{padding-left:14px;padding-right:12px}#chat header h2{font-size:1.15rem;white-space:nowrap}#chat header .btn.sm{padding:0 10px;font-size:.8rem}}
+.dlg-note{color:var(--muted);font-size:.9rem;margin-top:0}
+#libBox h3{font-size:1rem;margin:22px 0 4px;color:var(--ink)}
+#libBox details{border-top:1px solid var(--line);padding:8px 0}
+#libBox summary{cursor:pointer;color:var(--ink);list-style-position:outside}
+#libBox summary small{color:var(--muted);margin-left:6px}
+#libBox details div{white-space:pre-wrap;font-size:.9rem;margin-top:6px;color:var(--ink)}
 #chatForm{border-top:1px solid var(--line);padding:12px 14px calc(12px + env(safe-area-inset-bottom,0px));display:grid;gap:8px}
 #chatIn{margin:0;min-height:72px;max-height:40vh}
 #chatSt{font-size:.85rem;color:var(--muted);min-height:1.2em}
@@ -305,13 +313,14 @@ body.claude-working main,body.claude-working .top .row,body.claude-working .tabs
 
 <button class="btn pri" id="askBtn" type="button">Ask Claude</button>
 <aside id="chat" hidden aria-label="Ask Claude">
-  <header><div><h2>Ask Claude</h2><small id="chatBook"></small></div><div class="row"><button class="btn ghost sm" id="chatNew" type="button">New chat</button><button class="btn ghost sm" id="chatClose" type="button">Close</button></div></header>
+  <header><div><h2>Ask Claude</h2><small id="chatBook"></small></div><div class="row"><button class="btn ghost sm" id="chatSave" type="button">Save session</button><button class="btn ghost sm" id="chatNew" type="button">Clear</button><button class="btn ghost sm" id="chatClose" type="button">Close</button></div></header>
   <div id="chatLog" aria-live="polite"></div>
   <form id="chatForm"><label class="sr" for="chatIn">Message Claude</label><div id="chatFiles" hidden aria-label="Attached files"></div>
   <textarea id="chatIn" rows="3" placeholder="Ask Claude to outline, draft, rewrite, research or organize this book. Drag uploads into the chat."></textarea>
   <input type="file" id="chatFile" multiple hidden accept="image/*,.pdf,.docx,.txt,.md,.markdown,.csv,.tsv,.json,.html,.htm,.xml,.rtf,.fountain,text/*">
   <div class="row sb"><div class="tools"><button class="btn ico" id="chatAdd" type="button" aria-label="Add files" title="Add files"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button class="btn ico" id="chatMic" type="button" aria-pressed="false" aria-label="Speak" title="Speak" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><span id="chatSt"></span></div><button class="btn pri" id="chatSend">Send</button></div></form>
 </aside>
+<dialog id="clearDlg"><p>Would you like to back up this session to this book?</p><p class="dlg-note">It's saved to the book's library with a short summary, so Claude can look back at it later.</p><div class="row" style="justify-content:flex-end"><button class="btn" id="clrCancel" type="button">Cancel</button><button class="btn" id="clrNo" type="button">No, clear chat</button><button class="btn pri" id="clrYes" type="button">Yes</button></div></dialog>
 <dialog id="dlg"><p id="dlgMsg"></p><div class="row" style="justify-content:flex-end"><button class="btn" value="no" id="dlgNo">Cancel</button><button class="btn pri" id="dlgYes">Delete</button></div></dialog>
 <div id="toast" role="status"></div>
 
@@ -694,7 +703,25 @@ function bubble(m){const d=document.createElement('div');d.className='msg '+m.ro
   if(m.role==='user'){d.textContent=m.text;if(m.files&&m.files.length)d.insertAdjacentHTML('beforeend','<div class="att">'+m.files.map(x=>'<span>📎 <b>'+esc(x)+'</b></span>').join('')+'</div>')}else d.innerHTML=md(m.text||'…')+(m.tools&&m.tools.length?'<div class="did">'+m.tools.map(x=>'<span>'+esc(x)+'</span>').join('')+'</div>':'');
   chatLog.append(d);chatLog.scrollTop=chatLog.scrollHeight;return d}
 const STARTERS=['Read my book and tell me what it needs most','Draft the next chapter in my voice','Suggest a chapter outline and add it','Tighten chapter 1 without losing any details'];
-function chatEmpty(){chatLog.innerHTML='<div class="chat-empty"><p>Claude can read and change this book: outline it, draft and rewrite chapters, research facts, and fill in the details. Try:</p>'+STARTERS.map(x=>'<button type="button" data-start="'+esc(x)+'">'+esc(x)+'</button>').join('')+'</div>'}
+function chatEmpty(){chatLog.innerHTML='<div class="chat-empty"><p>Claude can read and change this book: outline it, draft and rewrite chapters, research facts, and fill in the details. Try:</p>'+STARTERS.map(x=>'<button type="button" data-start="'+esc(x)+'">'+esc(x)+'</button>').join('')+'<div id="libBox"></div></div>';loadLibrary()}
+/* The book's library: chats saved with Save session, each with Claude's summary. */
+async function loadLibrary(){
+  const b=book();if(b.sample||mode!=='db')return;
+  try{const r=await post(BASE+'/api',{action:'sessions',id:b.id});const box=$('#libBox');if(!box||book().id!==b.id||!r.sessions.length)return;
+    box.innerHTML='<h3>This book\'s library</h3><p>Saved sessions. Claude checks these when you ask about earlier work.</p>'+r.sessions.map(x=>'<details><summary>'+esc(x.title||'Untitled session')+'<small>'+esc(new Date(x.updated_at).toLocaleDateString())+'</small></summary><div>'+esc(x.summary)+'</div></details>').join('')}
+  catch(e){}
+}
+const chatHas=()=>!!chatLog.querySelector('.msg');
+async function saveSessionNow(){
+  const b=book();
+  if(b.sample||mode!=='db'){toast('Edit the book once so it saves, then try again');return false}
+  if(!chatHas()){toast('There\'s nothing in this chat to save yet');return false}
+  setWorking(true);$('#chatSt').textContent='Saving the session… Claude is writing its summary';
+  try{const r=await post(BASE+'/api',{action:'saveSession',id:b.id});$('#chatSt').textContent='';toast('Saved to this book\'s library: '+(r.session.title||'session'));return true}
+  catch(e){$('#chatSt').textContent='Not saved: '+(e.message||'try again.');return false}
+  finally{setWorking(false)}
+}
+async function clearChat(){try{if(!book().sample&&mode==='db')await post(BASE+'/api',{action:'clear',id:book().id});chatEmpty()}catch(e){toast('Not cleared: '+(e.message||''))}}
 async function loadChat(){
   if($('#chat').hidden)return;
   const b=book();$('#chatBook').textContent=b.title||'Untitled book';chatFor=b.id;
@@ -704,7 +731,7 @@ async function loadChat(){
   catch(e){chatLog.innerHTML='';chatEmpty()}
 }
 function viewing(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'chapters';const c=chap(selCh);return v+' tab'+(c&&(v==='chapters'||v==='expand')?', chapter "'+(c.title||'Untitled')+'" (id '+c.id+')':'')}
-function setWorking(on){chatBusy=on;document.body.classList.toggle('claude-working',on);['main','.top .row','.tabs'].forEach(q=>{const el=$(q);if(el)el.inert=on});$('#chatSend').disabled=on;$('#chatAdd').disabled=on;$('#chatNew').disabled=on}
+function setWorking(on){chatBusy=on;document.body.classList.toggle('claude-working',on);['main','.top .row','.tabs'].forEach(q=>{const el=$(q);if(el)el.inert=on});$('#chatSend').disabled=on;$('#chatAdd').disabled=on;$('#chatNew').disabled=on;$('#chatSave').disabled=on}
 async function sendChat(text){
   text=text.trim();if((!text&&!upFiles.length)||chatBusy)return;
   if(upReading){toast('Still reading your files…');return}
@@ -738,7 +765,11 @@ $('#chatClose').onclick=()=>{chatMicStop();$('#chat').hidden=true;document.body.
 $('#chatForm').onsubmit=e=>{e.preventDefault();sendChat($('#chatIn').value)};
 $('#chatIn').onkeydown=e=>{if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){e.preventDefault();sendChat($('#chatIn').value)}};
 chatLog.onclick=e=>{const t=e.target.closest('[data-start]');if(t)sendChat(t.dataset.start)};
-$('#chatNew').onclick=()=>confirmBox('Start a new chat? The book stays as it is; only this conversation is cleared.',async()=>{try{if(!book().sample)await post(BASE+'/api',{action:'clear',id:book().id});chatEmpty()}catch(e){toast('Not cleared: '+(e.message||''))}},'New chat');
+$('#chatSave').onclick=()=>{if(!chatBusy)saveSessionNow()};
+$('#chatNew').onclick=()=>{if(chatBusy)return;if(!chatHas()){toast('The chat is already clear');return}chatMicStop();$('#clearDlg').showModal()};
+$('#clrCancel').onclick=()=>$('#clearDlg').close();
+$('#clrNo').onclick=()=>{$('#clearDlg').close();clearChat()};
+$('#clrYes').onclick=async()=>{$('#clearDlg').close();if(await saveSessionNow())clearChat()};
 
 /* Uploads: the + button, drag and drop, or paste. Files are read here, then sent with the next message.
    Pictures are shrunk first; PDFs up to about 3 MB; Word (.docx) and text files are sent as text. */

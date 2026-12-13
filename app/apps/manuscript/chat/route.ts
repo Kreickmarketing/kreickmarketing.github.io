@@ -1,6 +1,7 @@
 import type Anthropic from "@anthropic-ai/sdk";
 import { getCrmMember, getServerSupabase } from "@/lib/supabase-server";
 import { chat, friendly, FILE_TAG, type Book } from "@/lib/manuscript-ai";
+import { libraryFor } from "@/lib/manuscript-sessions";
 
 // The "Ask Claude" panel. POST { id, message, viewing?, files? }
 // files: up to 10 of { name, kind: "image" | "pdf" | "text", type?, data } (image and pdf data in base64;
@@ -67,7 +68,7 @@ export async function POST(request: Request) {
     async start(ctrl) {
       const send = (o: object) => { try { ctrl.enqueue(enc.encode(JSON.stringify(o) + "\n")); } catch { /* the page went away; keep working and save */ } };
       try {
-        const r = await chat(history, book, message, send);
+        const r = await chat(history, book, message, send, await libraryFor(supabase, id));
         if (r.changed) book.updated = Date.now();
         const { error: saveError } = await supabase.from("manuscript_books")
           .update({ chat: r.history, ...(r.changed ? { data: book, title: String(book.title ?? "").slice(0, 300) } : {}) })
