@@ -115,7 +115,7 @@ blockquote{margin:0 0 12px;padding:10px 16px;border-left:3px solid var(--clay);f
 .qbox label{color:var(--acc);margin:0}
 #rcQ{font-size:1.25rem;font-weight:300;line-height:1.35;background:transparent;border-color:transparent;padding:6px 0;min-height:80px}
 #rcQ:focus{border-color:var(--line);background:var(--field);padding:6px 10px}
-#mic[aria-pressed=true]{background:var(--acc);color:var(--accink);border-color:var(--acc)}
+#mic[aria-pressed=true],#chatMic[aria-pressed=true]{background:var(--acc);color:var(--accink);border-color:var(--acc)}
 #micLive{color:var(--muted);font-style:italic;font-size:.9rem}
 .tip{border-top:1px solid var(--line);margin-top:18px;padding-top:14px;font-size:.9rem;color:var(--muted)}
 #rcHist li button{grid-template-columns:minmax(0,1fr)}
@@ -155,6 +155,7 @@ body.chat-open #askBtn{display:none}
 #chatForm{border-top:1px solid var(--line);padding:12px 14px calc(12px + env(safe-area-inset-bottom,0px));display:grid;gap:8px}
 #chatIn{margin:0;min-height:72px;max-height:40vh}
 #chatSt{font-size:.85rem;color:var(--muted);min-height:1.2em}
+#chatSt.live{font-style:italic}
 body.claude-working main,body.claude-working .top .row,body.claude-working .tabs{opacity:.6}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -292,7 +293,7 @@ body.claude-working main,body.claude-working .top .row,body.claude-working .tabs
   <header><div><h2>Ask Claude</h2><small id="chatBook"></small></div><div class="row"><button class="btn ghost sm" id="chatNew" type="button">New chat</button><button class="btn ghost sm" id="chatClose" type="button">Close</button></div></header>
   <div id="chatLog" aria-live="polite"></div>
   <form id="chatForm"><label class="sr" for="chatIn">Message Claude</label><textarea id="chatIn" rows="3" placeholder="Ask Claude to outline, draft, rewrite, research or organize this book"></textarea>
-  <div class="row sb"><span id="chatSt"></span><button class="btn pri" id="chatSend">Send</button></div></form>
+  <div class="row sb"><span id="chatSt"></span><div class="row"><button class="btn" id="chatMic" type="button" aria-pressed="false" hidden>Speak</button><button class="btn pri" id="chatSend">Send</button></div></div></form>
 </aside>
 <dialog id="dlg"><p id="dlgMsg"></p><div class="row" style="justify-content:flex-end"><button class="btn" value="no" id="dlgNo">Cancel</button><button class="btn pri" id="dlgYes">Delete</button></div></dialog>
 <div id="toast" role="status"></div>
@@ -689,6 +690,7 @@ function viewing(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.
 function setWorking(on){chatBusy=on;document.body.classList.toggle('claude-working',on);['main','.top .row','.tabs'].forEach(q=>{const el=$(q);if(el)el.inert=on});$('#chatSend').disabled=on;$('#chatNew').disabled=on}
 async function sendChat(text){
   text=text.trim();if(!text||chatBusy)return;
+  chatMicStop();
   if(mode!=='db'){toast(MS.dbError||'Saving is off');return}
   if(!MS.ai){$('#chatSt').textContent='Claude isn\'t connected yet: add ANTHROPIC_API_KEY in Vercel.';return}
   const b=book();if(chatLog.querySelector('.chat-empty'))chatLog.innerHTML='';
@@ -712,12 +714,29 @@ async function sendChat(text){
   }catch(e){$('#chatSt').textContent='Something went wrong: '+(e.message||'try again.')}
   setWorking(false);
 }
-$('#askBtn').onclick=()=>{$('#chat').hidden=false;document.body.classList.add('chat-open');loadChat();setTimeout(()=>$('#chatIn').focus(),50)};
-$('#chatClose').onclick=()=>{$('#chat').hidden=true;document.body.classList.remove('chat-open')};
+$('#askBtn').onclick=()=>{if(dict&&$('#mic').getAttribute('aria-pressed')==='true')dict.stop().catch(()=>{});$('#chat').hidden=false;document.body.classList.add('chat-open');loadChat();setTimeout(()=>$('#chatIn').focus(),50)};
+$('#chatClose').onclick=()=>{chatMicStop();$('#chat').hidden=true;document.body.classList.remove('chat-open')};
 $('#chatForm').onsubmit=e=>{e.preventDefault();sendChat($('#chatIn').value)};
 $('#chatIn').onkeydown=e=>{if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){e.preventDefault();sendChat($('#chatIn').value)}};
 chatLog.onclick=e=>{const t=e.target.closest('[data-start]');if(t)sendChat(t.dataset.start)};
 $('#chatNew').onclick=()=>confirmBox('Start a new chat? The book stays as it is; only this conversation is cleared.',async()=>{try{if(!book().sample)await post(BASE+'/api',{action:'clear',id:book().id});chatEmpty()}catch(e){toast('Not cleared: '+(e.message||''))}},'New chat');
+
+/* Speak to the chat: the browser turns speech into text in the message box. */
+let chatMicStop=()=>{};
+(d=>{
+  if(!d)return;const m=$('#chatMic'),st=$('#chatSt'),inp=$('#chatIn');m.hidden=false;
+  let listening=false;
+  chatMicStop=()=>{if(listening)d.stop().catch(()=>{})};
+  d.onPartial(({text})=>{st.classList.add('live');st.textContent=text||'Listening…'});
+  d.onFinal(({text})=>{if(!text)return;inp.value=(inp.value&&!/\s$/.test(inp.value)?inp.value+' ':inp.value)+text;st.textContent='Listening…'});
+  d.onState(({state})=>{listening=state==='listening';m.setAttribute('aria-pressed',listening);m.textContent=listening?'Stop':'Speak';
+    if(listening){st.classList.add('live');st.textContent='Listening…'}else if(st.classList.contains('live')){st.classList.remove('live');st.textContent=''}});
+  m.onclick=()=>{
+    if(listening){d.stop().catch(()=>{});return}
+    if(chatBusy)return;
+    d.start().catch(()=>toast('The microphone could not start. You can still type.'));
+  };
+})(makeDictation());
 
 /* ---------- routing ---------- */
 const VIEWS=['book','chapters','expand','record','sources'];
