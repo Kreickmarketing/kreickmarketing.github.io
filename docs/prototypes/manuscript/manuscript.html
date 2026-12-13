@@ -344,6 +344,17 @@ body.is-resizing .side,body.is-resizing .dock{transition:none}
 #bookView .card h2{font-size:1.15rem;font-weight:400;margin-bottom:8px}
 #bookView .grid2,#bookView .g3{display:block}
 #bookView .lay{padding-top:0}
+#rblocks .subs>.blk{border-bottom:0;border-top:1px solid var(--line);padding:0}
+#rblocks .subs>.blk:first-child{border-top:0}
+#rblocks .subs>.blk>.blk-t{padding:10px 2px;margin:0;font:inherit;border-radius:6px}
+#rblocks .subs .blk-t h2,#rblocks .subs h2.blk-t{display:flex;align-items:center;gap:6px;font-size:1rem;font-weight:500;line-height:1.3;margin:0}
+#rblocks .subs>.blk>.blk-b{padding:0 2px 14px}
+#rblocks .subs .blk-b>.hint:first-child{margin-top:0}
+/* Book tab fields: no boxes, just a thin line under each */
+#bookView :is(input:not([type=checkbox]),select,textarea){border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;padding:8px 0;min-height:0;margin-top:2px}
+#bookView :is(input,select,textarea):focus-visible{outline:none;border-bottom-color:var(--ink);box-shadow:0 1px 0 var(--ink)}
+#bookView textarea{resize:vertical}
+#bookView .prose{background:transparent;border:0;border-left:2px solid var(--line);border-radius:0;padding:4px 0 4px 14px}
 /* Text selected in a chapter: a bar of Claude edits (like Google Docs) */
 .selbar{position:fixed;z-index:62;display:flex;align-items:center;gap:2px;background:var(--panel);border:1px solid var(--line);border-radius:999px;box-shadow:0 8px 24px -6px rgba(28,32,38,.32);padding:4px}
 .selbar[hidden]{display:none}
@@ -1337,7 +1348,7 @@ $('#lyPrint').onclick=async()=>{
 };
 
 /* ---------- sidebars: folding sections, drag to reorder, drag the edge to resize (like the Studio builder) ---------- */
-const UI={lw:264,rw:440,rwide:false,lo:['books','outline'],lc:[],ro:['details','sources','expand','print'],rc:[]};
+const UI={lw:264,rw:440,rwide:false,lo:['books','outline'],lc:[],ro:['details','sources','expand','print'],rc:[],so_details:[],sc_details:[],so_sources:[],sc_sources:[]};
 try{const u=JSON.parse(localStorage.getItem('ms-ui')||'{}');for(const k in UI)if(k in u&&typeof u[k]===typeof UI[k])UI[k]=u[k]}catch(e){}
 const saveUI=()=>{try{localStorage.setItem('ms-ui',JSON.stringify(UI))}catch(e){}};
 const LMIN=200,LMAX=480,RMIN=340,RMAX=900;
@@ -1349,16 +1360,30 @@ function setupBlocks(host,ordK,shutK){
   const shut=(b,on)=>{b.classList.toggle('is-closed',on);b.querySelector('.blk-t').setAttribute('aria-expanded',!on)};
   blks().forEach(b=>shut(b,UI[shutK].includes(b.dataset.blk)));
   const toggle=b=>{const on=!b.classList.contains('is-closed');shut(b,on);UI[shutK]=UI[shutK].filter(x=>x!==b.dataset.blk);if(on)UI[shutK].push(b.dataset.blk);saveUI()};
-  host.addEventListener('click',e=>{const t=e.target.closest('.blk-t');if(t&&t.parentElement.parentElement===host)toggle(t.parentElement)});
-  host.addEventListener('keydown',e=>{const t=e.target.closest('.blk-t');if(t&&(e.key==='Enter'||e.key===' ')){e.preventDefault();toggle(t.parentElement)}});
+  host.addEventListener('click',e=>{const t=e.target.closest('.blk-t');if(t&&t.parentElement.parentElement===host&&!e.target.closest('button,a,input,select,textarea'))toggle(t.parentElement)});
+  host.addEventListener('keydown',e=>{const t=e.target.closest('.blk-t');if(t&&t===e.target&&t.parentElement.parentElement===host&&(e.key==='Enter'||e.key===' ')){e.preventDefault();toggle(t.parentElement)}});
   let mv=null;const clear=()=>blks().forEach(b=>b.classList.remove('drop-before','drop-after','is-moving'));
   host.addEventListener('dragstart',e=>{const t=e.target.closest&&e.target.closest('.blk-t');if(!t||t.parentElement.parentElement!==host)return;mv=t.parentElement;e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',mv.dataset.blk);mv.classList.add('is-moving')});
-  host.addEventListener('dragover',e=>{if(!mv)return;const b=e.target.closest&&e.target.closest('.blk');if(!b||b.parentElement!==host)return;e.preventDefault();blks().forEach(x=>x.classList.remove('drop-before','drop-after'));if(b===mv)return;const r=b.getBoundingClientRect();b.classList.add(e.clientY<r.top+Math.min(r.height/2,40)?'drop-before':'drop-after')});
+  host.addEventListener('dragover',e=>{if(!mv)return;let b=e.target.closest&&e.target.closest('.blk');while(b&&b.parentElement!==host)b=b.parentElement.closest('.blk');if(!b)return;e.preventDefault();blks().forEach(x=>x.classList.remove('drop-before','drop-after'));if(b===mv)return;const r=b.getBoundingClientRect();b.classList.add(e.clientY<r.top+Math.min(r.height/2,40)?'drop-before':'drop-after')});
   host.addEventListener('drop',e=>{if(!mv)return;e.preventDefault();const b=blks().find(x=>x.classList.contains('drop-before')||x.classList.contains('drop-after'));if(b)b.classList.contains('drop-before')?b.before(mv):b.after(mv);clear();mv=null;UI[ordK]=blks().map(x=>x.dataset.blk);saveUI()});
   host.addEventListener('dragend',()=>{if(mv){clear();mv=null}});
   return{open:id=>{const b=blks().find(x=>x.dataset.blk===id);if(b&&b.classList.contains('is-closed'))toggle(b);return b}};
 }
 const LB=setupBlocks($('#lblocks'),'lo','lc'),RB=setupBlocks($('#rblocks'),'ro','rc');
+// Inside Details and Sources, each part (About the book, Key quotes …) folds and moves within its section too.
+document.querySelectorAll('#rblocks>.blk').forEach(sec=>{
+  const k=sec.dataset.blk,cards=[...sec.querySelectorAll(':scope>.blk-b .card')];if(cards.length<2||!('so_'+k in UI))return;
+  const host=document.createElement('div');host.className='subs';sec.querySelector(':scope>.blk-b').prepend(host);
+  cards.forEach(c=>{
+    const h=c.querySelector('h2');if(!h)return;const head=h.parentElement===c?h:h.closest('.row');
+    c.classList.add('blk');c.dataset.blk=h.textContent.trim().toLowerCase().replace(/[^a-z]+/g,'-');
+    head.classList.add('blk-t');head.draggable=true;head.tabIndex=0;head.title='Click to fold. Drag to move.';head.setAttribute('aria-expanded','true');
+    h.insertAdjacentHTML('afterbegin','<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 10l4 4 4-4"/></svg>');
+    const body=document.createElement('div');body.className='blk-b';[...c.childNodes].filter(n=>n!==head).forEach(n=>body.append(n));c.append(body);host.append(c);
+  });
+  sec.querySelectorAll(':scope>.blk-b>.grid2').forEach(g=>{if(!g.children.length)g.remove()});
+  setupBlocks(host,'so_'+k,'sc_'+k);
+});
 function sizer(h,o){
   let rz=null;
   h.addEventListener('pointerdown',e=>{if(e.button>0)return;e.preventDefault();rz={x:e.clientX,w:o.get(),now:o.get()};h.setPointerCapture(e.pointerId);document.body.classList.add('is-resizing')});
