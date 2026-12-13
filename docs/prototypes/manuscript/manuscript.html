@@ -29,6 +29,7 @@
 /* print layout: paper and pure black ink (grey prints as dots) */
 --paper:var(--white);--print-ink:#000000;
 /* sidebar, after Claude: a shade darker than the page */
+--side-w:264px;--dock-w:440px;
 --side:light-dark(color-mix(in srgb,var(--clay) 38%,var(--clay-light)),var(--midnight));--sidehover:light-dark(color-mix(in srgb,var(--clay) 70%,var(--clay-light)),var(--charcoal));--sidesel:light-dark(var(--clay),var(--charcoal))}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -154,7 +155,7 @@ input[type=number]{width:5.5em;display:inline-block}
 /* App shell, after Claude: a sidebar with labels (collapses to icons) on desktop;
    on phones a top bar with ☰ (the same sidebar slides in) and 5 tab icons at the bottom */
 .shell{display:grid;grid-template-columns:auto minmax(0,1fr) auto;min-height:100vh;min-height:100dvh}
-.side{position:sticky;top:0;height:100vh;height:100dvh;width:264px;background:var(--side);border-right:1px solid var(--line);display:flex;flex-direction:column;gap:1px;padding:12px 10px;overflow-y:auto;overflow-x:hidden;z-index:45;transition:width .18s ease}
+.side{position:sticky;top:0;height:100vh;height:100dvh;width:var(--side-w);background:var(--side);border-right:1px solid var(--line);display:flex;flex-direction:column;gap:1px;padding:12px 10px;overflow-y:auto;overflow-x:hidden;z-index:45;transition:width .18s ease}
 .shead{display:flex;align-items:center;gap:10px;padding:0 0 12px 4px}
 .shead .lbl{flex:1;font-weight:600;font-size:1.02rem;white-space:nowrap}
 #drawerClose{display:none}
@@ -256,19 +257,17 @@ body.chat-open .askbar{visibility:hidden}
 .lybar label.ck{display:flex;gap:8px;align-items:center;margin:0;color:var(--ink);font-weight:400}
 .lybar label.ck input{width:auto;min-height:0;margin:0;accent-color:var(--rogue-cherry)}
 #printView #lyPages{padding:0 16px 48px}
-.dock{position:sticky;top:0;height:100vh;height:100dvh;width:400px;background:var(--panel);border-left:1px solid var(--line);display:grid;grid-template-rows:auto minmax(0,1fr);z-index:30}
+.dock{position:sticky;top:0;height:100vh;height:100dvh;width:min(var(--dock-w),calc(100vw - 120px));background:var(--side);border-left:1px solid var(--line);display:grid;grid-template-rows:auto minmax(0,1fr);z-index:30}
 .dock[hidden]{display:none}
-#pane>header{display:flex;align-items:center;gap:6px;padding:12px 8px 12px 20px;border-bottom:1px solid var(--line)}
-#pane>header b{flex:1;font-weight:600}
-.pbody{overflow-y:auto;padding:0 20px 32px}
-.pbody section[hidden]{display:none}
-.pbody .card{background:none;border:0;border-radius:0;padding:20px 0;margin:0;border-bottom:1px solid var(--line)}
-.pbody .card:last-child{border-bottom:0}
-.pbody .grid2,.pbody .g3{display:block}
-.pbody h2{font-size:1.35rem;font-weight:300;margin-bottom:10px}
-.pbody .lay label.ck{display:flex;gap:8px;align-items:center;color:var(--ink);font-weight:400}
-.pbody .lay label.ck input{width:auto;min-height:0;margin:0;accent-color:var(--rogue-cherry)}
-.pbody .lay{padding-top:16px}
+#bookView{overflow-y:auto;padding:0 20px 32px}
+#bookView section[hidden]{display:none}
+#bookView .card{background:none;border:0;border-radius:0;padding:20px 0;margin:0;border-bottom:1px solid var(--line)}
+#bookView .card:last-child{border-bottom:0}
+#bookView .grid2,#bookView .g3{display:block}
+#bookView h2{font-size:1.35rem;font-weight:300;margin-bottom:10px}
+#bookView .lay label.ck{display:flex;gap:8px;align-items:center;color:var(--ink);font-weight:400}
+#bookView .lay label.ck input{width:auto;min-height:0;margin:0;accent-color:var(--rogue-cherry)}
+#bookView .lay{padding-top:16px}
 @media(max-width:1199px) and (min-width:901px){.dock{position:fixed;right:0;top:0;bottom:0;height:auto;box-shadow:-12px 0 32px -12px rgba(28,32,38,.3)}}
 /* Edit with Claude: right-click menu, the phone chip and the pop-up */
 .ctxmenu{position:fixed;z-index:70;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px -8px rgba(28,32,38,.3);padding:5px;min-width:200px;display:grid}
@@ -304,12 +303,69 @@ body.chat-open .askbar{visibility:hidden}
   .aipop{left:0!important;right:0;top:auto!important;bottom:0;width:auto;border-radius:20px 20px 0 0;max-height:85dvh;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
   .aichip{bottom:calc(76px + env(safe-area-inset-bottom,0px))}
 }
-/* Claude chat: a pop-up window on desktop, full screen on phones */
-#chat{position:fixed;right:24px;bottom:24px;width:min(460px,calc(100vw - 48px));height:min(760px,calc(100vh - 48px));z-index:50;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:20px;display:grid;grid-template-rows:auto minmax(0,1fr) auto;box-shadow:0 24px 60px -12px rgba(28,32,38,.35),0 2px 8px rgba(28,32,38,.08);overflow:hidden}
+/* Sidebars after the Studio builder: sections fold (click the title) and move (drag the title);
+   drag a sidebar's edge to resize it (double-click for the normal width, drag far in to fold it). */
+.blk-t{display:flex;align-items:center;gap:6px;cursor:pointer;user-select:none;-webkit-user-select:none}
+.blk-t .chev{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .15s;flex:none}
+.blk.is-closed .chev{transform:rotate(-90deg)}
+.blk.is-closed>.blk-b{display:none}
+.blk.drop-before{box-shadow:inset 0 2px var(--acc)}.blk.drop-after{box-shadow:inset 0 -2px var(--acc)}
+.blk.is-moving{opacity:.45}
+.side .blk-t{margin:12px 0 2px;padding:5px 10px;border-radius:8px}
+.side .blk-t:hover{background:var(--sidehover);color:var(--ink)}
+.side .snav{display:grid;gap:1px;margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
+.sitem[aria-pressed=true]{background:var(--sidesel);font-weight:500}
+.side-rz{position:fixed;top:0;bottom:0;left:calc(var(--side-w) - 3px);width:7px;z-index:46;cursor:col-resize;touch-action:none}
+.shell.collapsed .side-rz{display:none}
+.side-rz:hover,.dock-rz:hover,body.is-resizing .side-rz,body.is-resizing .dock-rz{background:color-mix(in srgb,var(--tidal-azure) 45%,transparent)}
+body.is-resizing{cursor:col-resize;user-select:none;-webkit-user-select:none}
+body.is-resizing .side,body.is-resizing .dock{transition:none}
+.will-close{opacity:.45}
+/* Right panel, after Claude's: tabs for Claude and the Book; the book's sections fold and move */
+.dock-rz{position:absolute;top:0;bottom:0;left:-4px;width:7px;z-index:5;cursor:col-resize;touch-action:none}
+.dhead{display:flex;align-items:center;gap:4px;padding:10px 10px 8px 12px}
+.dhead .dsp{flex:1}
+.dtabs{display:inline-flex;gap:2px;background:color-mix(in srgb,var(--clay) 45%,transparent);border-radius:12px;padding:3px}
+.dtabs button{display:inline-flex;align-items:center;gap:6px;border:0;background:none;border-radius:9px;padding:0 12px;min-height:32px;font:500 .86rem Saira,system-ui,sans-serif;color:var(--muted);cursor:pointer}
+.dtabs button svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.dtabs button[aria-selected=true]{background:var(--panel);color:var(--ink);box-shadow:0 1px 2px rgba(28,32,38,.12)}
+.dtabs button[data-view=claude][aria-selected=true] svg{color:var(--acc)}
+.dock.wide #dockWide{background:var(--sidesel);color:var(--ink)}
+.dview{min-height:0}.dview[hidden]{display:none}
+.chead{display:flex;align-items:center;gap:6px;padding:0 12px 8px 16px;border-bottom:1px solid var(--line)}
+.chead small{flex:1;min-width:0;color:var(--muted);font-size:.8rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#bookView{overflow-y:auto;padding:0 12px 32px;border-top:1px solid var(--line)}
+#rblocks .blk{border-bottom:1px solid var(--line)}
+#rblocks .blk-t{font:600 .92rem/1.2 Saira,system-ui,sans-serif;letter-spacing:0;padding:14px 8px;margin:0;border-radius:8px}
+#rblocks .blk-t:hover{background:var(--sidehover)}
+#rblocks .blk-b{padding:0 8px 12px}
+#rblocks .blk.flash>.blk-t{color:var(--acc)}
+#bookView .card{background:none;border:0;border-radius:0;padding:8px 0 16px;margin:0}
+#bookView .card h2{font-size:1.15rem;font-weight:400;margin-bottom:8px}
+#bookView .grid2,#bookView .g3{display:block}
+#bookView .lay{padding-top:0}
+/* Text selected in a chapter: a bar of Claude edits (like Google Docs) */
+.selbar{position:fixed;z-index:62;display:flex;align-items:center;gap:2px;background:var(--panel);border:1px solid var(--line);border-radius:999px;box-shadow:0 8px 24px -6px rgba(28,32,38,.32);padding:4px}
+.selbar[hidden]{display:none}
+.selbar button{width:36px;height:36px;border:0;background:none;border-radius:50%;display:grid;place-items:center;color:var(--ink);cursor:pointer;padding:0}
+.selbar button:hover{background:var(--bg)}
+.selbar button[data-s=edit],.selbar button[data-s=improve]{color:var(--acc)}
+.selbar svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.selbar i{width:1px;height:20px;background:var(--line);margin:0 3px}
+.ctxmenu hr{border:0;border-top:1px solid var(--line);margin:4px 2px;width:auto}
+.ctxmenu button span{flex:1}
+.ctxmenu kbd{font:400 .78rem Saira,system-ui,sans-serif;color:var(--muted)}
+.ctxmenu button svg{stroke:currentColor}
+.ctxmenu button[data-m=ai] svg,.ctxmenu button[data-m=ask] svg{stroke:var(--acc)}
+/* Print view pages can be edited in place */
+.pg [contenteditable]{outline:none;cursor:text;border-radius:2px}
+.pg [contenteditable]:hover{background:color-mix(in srgb,var(--tidal-azure) 7%,transparent)}
+.pg [contenteditable]:focus{background:color-mix(in srgb,var(--tidal-azure) 11%,transparent)}
+@media print{.pg [contenteditable]{background:none!important}}
+@media(max-width:900px){.side-rz,.dock-rz,#dockWide{display:none}.dock{width:auto}}
+/* Claude chat (in the right panel) */
+#chat{display:grid;grid-template-rows:auto minmax(0,1fr) auto;position:relative;min-height:0}
 #chat[hidden]{display:none}
-#chat>header{display:flex;align-items:center;gap:6px;padding:10px 8px 10px 18px;border-bottom:1px solid var(--line)}
-#chat .ct{flex:1;min-width:0;line-height:1.25}#chat .ct b{font-weight:600;font-size:1rem;display:block}
-#chat .ct small{display:block;color:var(--muted);font-size:.78rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cbtn{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:6px 12px;font:500 .8rem Saira,system-ui,sans-serif;cursor:pointer;white-space:nowrap;flex:none}
 .cbtn:hover{background:var(--bg)}.cbtn:disabled{opacity:.5;cursor:wait}
 #chatLog{overflow-y:auto;padding:22px 20px 10px;display:flex;flex-direction:column;gap:20px}
@@ -339,7 +395,6 @@ body.chat-open .askbar{visibility:hidden}
 .send:disabled{background:var(--clay);color:var(--muted);cursor:default}
 #chatFiles span,.msg .att span{display:inline-flex;align-items:center;gap:6px;max-width:100%;font-size:.8rem;padding:4px 6px 4px 12px;border-radius:999px;background:var(--bg);border:1px solid var(--line);color:var(--ink)}
 .msg .att{margin-top:8px}.msg .att span{padding:3px 10px;background:var(--panel)}
-@media(max-width:900px){#chat{inset:0;width:auto;height:auto;border-radius:0;border:0;box-shadow:none;padding-top:env(safe-area-inset-top,0px)}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -348,10 +403,11 @@ body.chat-open .askbar{visibility:hidden}
 <aside class="side" id="side" aria-label="Manuscript studio">
   <div class="shead"><a class="logo" href="/apps" title="Back to Clearmark Apps">MS</a><b class="lbl">Manuscript</b><button class="ibtn" type="button" id="sideToggle" aria-label="Collapse sidebar" title="Collapse sidebar"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M9.5 4.5v15"/></svg></button><button class="ibtn" type="button" id="drawerClose" aria-label="Close menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <button class="sitem new" type="button" id="bkNew" title="New book"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>New book</span></button>
-  <h4 class="lbl">Outline</h4>
-  <ol id="outline" class="lbl" aria-label="Chapters"></ol>
-  <button class="sitem" type="button" id="chAdd" title="Add chapter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Add chapter</span></button>
-  <h4 class="lbl">Books</h4><div id="bookList" class="lbl"></div>
+  <div id="lblocks" class="lbl">
+  <section class="blk" data-blk="books"><h4 class="blk-t" draggable="true" role="button" tabindex="0" aria-expanded="true" title="Click to fold. Drag to move."><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 10l4 4 4-4"/></svg><span>Books</span></h4><div class="blk-b"><div id="bookList"></div></div></section>
+  <section class="blk" data-blk="outline"><h4 class="blk-t" draggable="true" role="button" tabindex="0" aria-expanded="true" title="Click to fold. Drag to move."><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 10l4 4 4-4"/></svg><span>Outline</span></h4><div class="blk-b"><ol id="outline" aria-label="Chapters"></ol><button class="sitem" type="button" id="chAdd" title="Add chapter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Add chapter</span></button></div></section>
+  </div>
+  <nav class="snav" aria-label="Panels"><button class="sitem" type="button" data-pane="details" aria-pressed="false" title="Details"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h10a3 3 0 0 1 3 3V20H8a3 3 0 0 1-3-3z M5 17a3 3 0 0 1 3-3h10"/></svg><span>Details</span></button><button class="sitem" type="button" data-pane="sources" aria-pressed="false" title="Sources"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h4v4c0 3-2 5-4 6M15 7h4v4c0 3-2 5-4 6"/></svg><span>Sources</span></button><button class="sitem" type="button" data-pane="expand" aria-pressed="false" title="Expand"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v6M9 6l3-3 3 3M12 21v-6M9 18l3 3 3-3M4 12h16"/></svg><span>Expand</span></button><button class="sitem" type="button" data-pane="claude" aria-pressed="false" title="Claude"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/></svg><span>Claude</span></button></nav>
   <div class="sfoot">
     <button class="sitem" type="button" id="bkSave" title="Save session"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11l3 3v13H5z M8 4v5h7V4 M8 20v-6h8v6"/></svg><span>Save session</span></button>
     <button class="sitem" type="button" id="bkExport" title="Download book"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span>Download book</span></button>
@@ -359,13 +415,12 @@ body.chat-open .askbar{visibility:hidden}
     <a class="sitem" href="/apps" title="All Clearmark apps"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/></svg><span>All apps</span></a>
   </div>
 </aside>
+<div class="side-rz" id="sideRz" role="separator" aria-orientation="vertical" aria-label="Resize sidebar" title="Drag to resize. Double-click for the normal width. Drag far left to fold to icons."></div>
 <div class="work">
 <header class="mtop"><button class="ibtn" type="button" data-drawer aria-label="Open menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><span class="mt"><b id="mTitle"></b><small id="mSt"></small></span><button class="ibtn" type="button" id="mSave" aria-label="Save session"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11l3 3v13H5z M8 4v5h7V4 M8 20v-6h8v6"/></svg></button></header>
 <header class="dbar" id="dbar">
   <div class="seg" role="group" aria-label="View"><button type="button" id="vWrite" aria-pressed="true">Write</button><button type="button" id="vPrint" aria-pressed="false">Print view</button></div>
   <span class="dmeta"><span id="docWords"></span><span id="saveSt">Loading…</span></span>
-  <span class="dsp"></span>
-  <button class="pbtn" type="button" data-pane="details" aria-pressed="false" title="Details"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h10a3 3 0 0 1 3 3V20H8a3 3 0 0 1-3-3z M5 17a3 3 0 0 1 3-3h10"/></svg><span>Details</span></button><button class="pbtn" type="button" data-pane="sources" aria-pressed="false" title="Sources"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h4v4c0 3-2 5-4 6M15 7h4v4c0 3-2 5-4 6"/></svg><span>Sources</span></button><button class="pbtn" type="button" data-pane="expand" aria-pressed="false" title="Expand"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v6M9 6l3-3 3 3M12 21v-6M9 18l3 3 3-3M4 12h16"/></svg><span>Expand</span></button><button class="pbtn claude" type="button" data-pane="claude" aria-pressed="false" title="Claude"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/></svg><span>Claude</span></button>
 </header>
 <main id="main">
 <p class="hint ainote" id="aiNote" hidden>Claude isn't connected yet (ANTHROPIC_API_KEY in Vercel), so the generating buttons are hidden. Writing and saving still work.</p>
@@ -386,10 +441,18 @@ body.chat-open .askbar{visibility:hidden}
 </div>
 </main>
 </div>
-<aside class="dock" id="pane" hidden aria-labelledby="paneTitle">
-  <header><b id="paneTitle"></b><button class="ibtn" type="button" id="paneClose" aria-label="Close panel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
-  <div class="pbody">
-<section data-p="details" hidden>
+<aside class="dock" id="pane" hidden aria-label="Claude and book panel">
+  <div class="dock-rz" id="dockRz" role="separator" aria-orientation="vertical" aria-label="Resize panel" title="Drag to resize. Double-click for the normal width. Drag far right to close."></div>
+  <header class="dhead"><div class="dtabs" role="tablist" aria-label="Panel"><button type="button" role="tab" data-view="claude" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/></svg>Claude</button><button type="button" role="tab" data-view="book" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h10a3 3 0 0 1 3 3V20H8a3 3 0 0 1-3-3z M5 17a3 3 0 0 1 3-3h10"/></svg>Book</button></div><span class="dsp"></span><button class="ibtn" type="button" id="dockWide" aria-label="Widen panel" title="Widen panel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg></button><button class="ibtn" type="button" id="paneClose" aria-label="Close panel" title="Close panel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
+  <div id="chat" class="dview" role="tabpanel" aria-label="Claude"><div class="chead"><small id="chatBook"></small><button class="cbtn" id="chatSave" type="button">Save session</button><button class="cbtn" id="chatNew" type="button">Clear</button></div>
+  <div id="chatLog" aria-live="polite"></div>
+  <form id="chatForm"><div class="composer"><label class="sr" for="chatIn">Message Claude</label><div id="chatFiles" hidden aria-label="Attached files"></div>
+  <textarea id="chatIn" rows="1" placeholder="Ask Claude to outline, draft, rewrite or research this book. Drag uploads into the chat."></textarea>
+  <input type="file" id="chatFile" multiple hidden accept="image/*,.pdf,.docx,.txt,.md,.markdown,.csv,.tsv,.json,.html,.htm,.xml,.rtf,.fountain,text/*">
+  <div class="ctools"><button class="ibtn round" id="chatAdd" type="button" aria-label="Add files" title="Add files"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button class="ibtn round" id="chatMic" type="button" aria-pressed="false" aria-label="Speak" title="Speak" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><span id="chatSt"></span><button class="send" id="chatSend" aria-label="Send" title="Send" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></div></div></form>
+</div>
+  <div id="bookView" class="dview" role="tabpanel" aria-label="Book" hidden><div id="rblocks">
+<section class="blk" data-blk="details"><h3 class="blk-t" draggable="true" role="button" tabindex="0" aria-expanded="true" title="Click to fold. Drag to move."><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 10l4 4 4-4"/></svg><span>Book details</span></h3><div class="blk-b">
   <div class="grid2">
     <div class="card">
       <h2>About the book</h2>
@@ -415,8 +478,8 @@ body.chat-open .askbar{visibility:hidden}
     </div>
     <div id="olOut"></div>
   </div>
-</section>
-<section data-p="sources" hidden>
+</div></section>
+<section class="blk" data-blk="sources"><h3 class="blk-t" draggable="true" role="button" tabindex="0" aria-expanded="true" title="Click to fold. Drag to move."><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 10l4 4 4-4"/></svg><span>Sources</span></h3><div class="blk-b">
   <div class="grid2">
     <div class="card">
       <h2>Source material</h2>
@@ -435,8 +498,8 @@ body.chat-open .askbar{visibility:hidden}
     <p class="hint">Ask Claude to interview you: it asks one question at a time, you answer by voice or typing, and it shapes each answer into prose. Every answer is kept here and included in downloads.</p>
     <div id="rcHist"></div>
   </div>
-</section>
-<section data-p="expand" hidden>
+</div></section>
+<section class="blk" data-blk="expand"><h3 class="blk-t" draggable="true" role="button" tabindex="0" aria-expanded="true" title="Click to fold. Drag to move."><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 10l4 4 4-4"/></svg><span>Expansion guide</span></h3><div class="blk-b">
   <div class="card">
     <h2>Expansion guide</h2>
     <p class="hint">Pick a chapter or paste any passage. Claude finds the places with the most room to grow and writes questions specific to your book to draw out the missing material.</p>
@@ -449,8 +512,8 @@ body.chat-open .askbar{visibility:hidden}
     <div class="row"><button class="btn pri ai" id="exGo">Generate expansion guide</button><span class="load" id="exLoad"></span></div>
   </div>
   <div id="exOut"></div>
-</section>
-<section data-p="print" hidden><div class="lay">
+</div></section>
+<section class="blk" data-blk="print"><h3 class="blk-t" draggable="true" role="button" tabindex="0" aria-expanded="true" title="Click to fold. Drag to move."><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 10l4 4 4-4"/></svg><span>Print settings</span></h3><div class="blk-b"><div class="lay">
       <label>Trim size<select id="lyTrim"></select></label>
       <label>Font<select id="lyFont"></select></label>
       <div class="ly2">
@@ -463,22 +526,16 @@ body.chat-open .askbar{visibility:hidden}
       </div>
       <label class="ck"><input type="checkbox" id="lyRecto"> Start chapters on a right-hand page</label>
       <p class="hint" style="margin-top:10px">Opens the print window at the trim size, with the fonts built in: choose Save as PDF. Margins suit Amazon KDP paperbacks without bleed; the inside margin grows with the page count.</p>
-    </div></section>
-  </div>
+    </div></div></section>
+</div></div>
 </aside>
 </div>
 <nav class="tabbar" id="tabbar" aria-label="Panels"><button class="tbtn" type="button" data-pane="details" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h10a3 3 0 0 1 3 3V20H8a3 3 0 0 1-3-3z M5 17a3 3 0 0 1 3-3h10"/></svg>Details</button><button class="tbtn" type="button" data-pane="sources" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h4v4c0 3-2 5-4 6M15 7h4v4c0 3-2 5-4 6"/></svg>Sources</button><button class="tbtn" type="button" data-pane="expand" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v6M9 6l3-3 3 3M12 21v-6M9 18l3 3 3-3M4 12h16"/></svg>Expand</button><button class="tbtn" type="button" id="tPrint" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>Print view</button><button class="tbtn" type="button" data-pane="claude" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/></svg>Claude</button></nav>
 <div id="scrim" hidden></div>
-<aside id="chat" hidden aria-label="Claude">
-  <header><div class="ct"><b>Claude</b><small id="chatBook"></small></div><button class="cbtn" id="chatSave" type="button">Save session</button><button class="cbtn" id="chatNew" type="button">Clear</button><button class="ibtn" id="chatClose" type="button" aria-label="Close chat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
-  <div id="chatLog" aria-live="polite"></div>
-  <form id="chatForm"><div class="composer"><label class="sr" for="chatIn">Message Claude</label><div id="chatFiles" hidden aria-label="Attached files"></div>
-  <textarea id="chatIn" rows="1" placeholder="Ask Claude to outline, draft, rewrite or research this book. Drag uploads into the chat."></textarea>
-  <input type="file" id="chatFile" multiple hidden accept="image/*,.pdf,.docx,.txt,.md,.markdown,.csv,.tsv,.json,.html,.htm,.xml,.rtf,.fountain,text/*">
-  <div class="ctools"><button class="ibtn round" id="chatAdd" type="button" aria-label="Add files" title="Add files"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button class="ibtn round" id="chatMic" type="button" aria-pressed="false" aria-label="Speak" title="Speak" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><span id="chatSt"></span><button class="send" id="chatSend" aria-label="Send" title="Send" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></div></div></form>
-</aside>
-<div id="aiMenu" class="ctxmenu" role="menu" hidden><button type="button" role="menuitem" data-m="ai"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/></svg>Edit with Claude…</button><button type="button" role="menuitem" data-m="cut">Cut</button><button type="button" role="menuitem" data-m="copy">Copy</button></div>
-<button type="button" id="aiChip" class="aichip" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/></svg>Edit with Claude</button>
+
+<div id="aiMenu" class="ctxmenu" role="menu" hidden><button type="button" role="menuitem" data-m="ai"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/></svg><span>Edit with Claude…</span></button><button type="button" role="menuitem" data-m="ask"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg><span>Ask Claude about this</span></button><hr><button type="button" role="menuitem" data-m="cut"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8 16.5L18 4M16 16.5L6 4"/></svg><span>Cut</span><kbd>⌘X</kbd></button><button type="button" role="menuitem" data-m="copy"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 8h11v12H8z M5 16V4h11"/></svg><span>Copy</span><kbd>⌘C</kbd></button><button type="button" role="menuitem" data-m="paste"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h6v3H9z M7 5H5v15h14V5h-2"/></svg><span>Paste</span><kbd>⌘V</kbd></button><button type="button" role="menuitem" data-m="del"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg><span>Delete</span></button></div>
+<div id="selBar" class="selbar" role="toolbar" aria-label="Edit with Claude" hidden><button type="button" data-s="edit" title="Edit with Claude" aria-label="Edit with Claude"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4-1 9.5-9.5-3-3L5 16z M13 8l3 3 M19 2.5v4M17 4.5h4"/></svg></button><button type="button" data-s="improve" title="Improve" aria-label="Improve"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/></svg></button><button type="button" data-s="shorten" title="Shorten" aria-label="Shorten"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h6M15 12h6M6 9l3 3-3 3M18 9l-3 3 3 3"/></svg></button><button type="button" data-s="expand" title="Expand" aria-label="Expand"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M7 9l-3 3 3 3M17 9l3 3-3 3"/></svg></button><button type="button" data-s="grammar" title="Fix grammar" aria-label="Fix grammar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 16l4-10 4 10M4.5 12.5h5M13 15l3 3 5-6"/></svg></button><i></i><button type="button" data-s="ask" title="Ask Claude about this" aria-label="Ask Claude about this"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg></button><button type="button" data-s="copy" title="Copy" aria-label="Copy"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 8h11v12H8z M5 16V4h11"/></svg></button></div>
+
 <div id="aiPop" class="aipop" hidden role="dialog" aria-labelledby="aiHead">
   <header><b id="aiHead"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/></svg>Edit with Claude</b><button class="ibtn" type="button" id="aiX" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
   <blockquote id="aiSel"></blockquote>
@@ -942,7 +999,8 @@ $('#drawerClose').onclick=closeDrawer;$('#scrim').onclick=closeDrawer;
 $('#side').addEventListener('click',e=>{if(phone()&&e.target.closest('a,button')&&!e.target.closest('#sideToggle'))closeDrawer()});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#side').classList.contains('open'))closeDrawer()});
 try{if(localStorage.getItem('ms-side')==='collapsed')$('.shell').classList.add('collapsed')}catch(e){}
-$('#sideToggle').onclick=()=>{const c=$('.shell').classList.toggle('collapsed');const t=c?'Expand sidebar':'Collapse sidebar';$('#sideToggle').title=t;$('#sideToggle').setAttribute('aria-label',t);try{localStorage.setItem('ms-side',c?'collapsed':'open')}catch(e){};if(printMode)showPages()};
+function setCollapsed(c){$('.shell').classList.toggle('collapsed',c);const t=c?'Expand sidebar':'Collapse sidebar';$('#sideToggle').title=t;$('#sideToggle').setAttribute('aria-label',t);try{localStorage.setItem('ms-side',c?'collapsed':'open')}catch(e){};if(printMode&&layPages.length)showPages()}
+$('#sideToggle').onclick=()=>setCollapsed(!$('.shell').classList.contains('collapsed'));
 $('#mSave').onclick=()=>{if(!chatBusy)saveSessionNow()};
 $('#bkNew').onclick=()=>{const b=blank();books.unshift(b);cur=b.id;selCh=null;save(b);renderAll();setPrint(false);scrollTo(0,0);setTimeout(()=>{const t=$('.d-title');t.focus();t.select()},50)};
 /* Delete: a second check where the word DELETE must be typed. */
@@ -1014,7 +1072,7 @@ setInterval(autoSave,60000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')autoSave()});
 async function clearChat(discard){const id=book().id;try{if(!book().sample&&mode==='db')await post(BASE+'/api',{action:'clear',id,discard:!!discard});delete chatDirty[id];chatEmpty()}catch(e){toast('Not cleared: '+(e.message||''))}}
 async function loadChat(){
-  if($('#chat').hidden)return;
+  if(!chatShown())return;
   const b=book();$('#chatBook').textContent=b.title||'Untitled book';chatFor=b.id;
   if(b.sample||mode!=='db'){chatEmpty();return}
   chatLog.innerHTML='<p class="chat-empty">Loading…</p>';
@@ -1022,7 +1080,7 @@ async function loadChat(){
   catch(e){chatLog.innerHTML='';chatEmpty()}
 }
 function viewing(){const c=chap(selCh);return(printMode?'print view':'the book page (all chapters in one view)')+(pane?', '+pane+' panel open':'')+(c?', at chapter "'+(c.title||'Untitled')+'" (id '+c.id+')':'')}
-function setWorking(on){chatBusy=on;document.body.classList.toggle('claude-working',on);['main','#side','#tabbar','.mtop','.dbar','#pane'].forEach(q=>{const el=$(q);if(el)el.inert=on});$('#chatSend').disabled=on;$('#chatAdd').disabled=on;$('#chatNew').disabled=on;$('#chatSave').disabled=on;updSend()}
+function setWorking(on){chatBusy=on;document.body.classList.toggle('claude-working',on);['main','#side','#tabbar','.mtop','.dbar','#bookView','.dtabs'].forEach(q=>{const el=$(q);if(el)el.inert=on});$('#chatSend').disabled=on;$('#chatAdd').disabled=on;$('#chatNew').disabled=on;$('#chatSave').disabled=on;updSend()}
 async function sendChat(text){
   text=text.trim();if((!text&&!upFiles.length)||chatBusy)return;
   if(upReading){toast('Still reading your files…');return}
@@ -1052,14 +1110,12 @@ async function sendChat(text){
   chatDirty[b.id]=true;
   setWorking(false);
 }
-function openChat(){closeDrawer();if(phone())closePane();$('#chat').hidden=false;document.body.classList.add('chat-open');markPanes();const p=loadChat();if(!touch)setTimeout(()=>$('#chatIn').focus(),50);return p}
+function openChat(){showDock('claude');pane='claude';markPanes();const p=loadChat();if(!touch)setTimeout(()=>$('#chatIn').focus(),50);return p}
 const touch=matchMedia('(pointer:coarse)').matches;
 /* The send arrow is active once there's a message or a file; the message box grows with the text. */
 function updSend(){$('#chatSend').disabled=chatBusy||(!$('#chatIn').value.trim()&&!upFiles.length)}
 function fitIn(){const t=$('#chatIn');t.style.height='auto';t.style.height=Math.min(t.scrollHeight,innerHeight*.4)+'px'}
 $('#chatIn').addEventListener('input',()=>{fitIn();updSend()});
-function closeChat(){chatMicStop();$('#chat').hidden=true;document.body.classList.remove('chat-open');markPanes()}
-$('#chatClose').onclick=closeChat;
 $('#chatForm').onsubmit=e=>{e.preventDefault();sendChat($('#chatIn').value)};
 // Enter sends (Shift+Enter for a new line); on phones Enter is a new line and the arrow sends.
 $('#chatIn').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing&&(e.metaKey||e.ctrlKey||(!e.shiftKey&&!touch))){e.preventDefault();sendChat($('#chatIn').value)}};
@@ -1159,7 +1215,7 @@ const FONTS=['EB Garamond','Libre Baskerville','Crimson Pro','Literata','Source 
 const LDEF={trim:'6x9',font:'EB Garamond',body:11,lead:1.4,h1:22,h2:15,h3:12.5,legal:8.5,recto:true};
 const LRANGE={body:[10,12],lead:[1.2,1.6],h1:[18,30],h2:[14,16],h3:[12,13],legal:[8,9]};
 const lay=()=>({...LDEF,...(book().layout||{})});
-const layCount={};let layTimer=null,layRun=0,layPages=[];
+const layCount={};let layTimer=null,layRun=0,layPages=[],lyCaret=null;
 function setLay(k,v){const b=book();b.layout={...lay(),[k]:v};save(b);renderLayoutCtl()}
 function renderLayoutCtl(){
   const L=lay();if(!$('#lyTrim'))return;
@@ -1174,7 +1230,7 @@ $('#lyRecto').onchange=e=>setLay('recto',e.target.checked);
 document.querySelectorAll('[data-l]').forEach(i=>i.onchange=()=>{const [lo,hi]=LRANGE[i.dataset.l];let v=parseFloat(i.value);if(!isFinite(v))v=LDEF[i.dataset.l];v=Math.min(hi,Math.max(lo,v));i.value=v;setLay(i.dataset.l,v)});
 $('#lySpread').onchange=()=>showPages();
 addEventListener('resize',()=>{if(printMode&&layPages.length)showPages()});
-function scheduleLayout(){if(!printMode)return;clearTimeout(layTimer);layTimer=setTimeout(renderLayout,450)}
+function scheduleLayout(ms=450){if(!printMode)return;clearTimeout(layTimer);layTimer=setTimeout(renderLayout,ms)}
 // The book fonts come from Google Fonts, loaded the first time the Layout tab opens. Pages are laid
 // out only once the font files are in, and again if one arrives late (text size depends on them).
 let fontsCss=null;
@@ -1191,15 +1247,18 @@ function layVars(L,T,g){return`--pw:${T.w}in;--ph:${T.h}in;--mi:${g}in;--mo:0.5i
 // Chapter text → headings, scene breaks and paragraphs (each line of text is one paragraph).
 function chapterBlocks(text){
   const out=[];let first=true;
-  for(const raw of String(text||'').split('\n')){const l=raw.trim();if(!l)continue;
+  String(text||'').split('\n').forEach((raw,ln)=>{const l=raw.trim();if(!l)return;
     let m;
-    if((m=l.match(/^###\s+(.+)/))){out.push({t:'h3',x:m[1]});first=true}
-    else if((m=l.match(/^##\s+(.+)/))||(m=l.match(/^#\s+(.+)/))){out.push({t:'h2',x:m[1]});first=true}
-    else if(/^([*#~·•-]\s*){3,}$|^⁂$/.test(l)){out.push({t:'scene'});first=true}
-    else{out.push({t:'p',x:l.replace(/\*\*(.+?)\*\*/g,'$1'),first});first=false}
-  }
+    if((m=l.match(/^###\s+(.+)/))){out.push({t:'h3',x:m[1],ln});first=true}
+    else if((m=l.match(/^##\s+(.+)/))||(m=l.match(/^#\s+(.+)/))){out.push({t:'h2',x:m[1],ln});first=true}
+    else if(/^([*#~·•-]\s*){3,}$|^⁂$/.test(l)){out.push({t:'scene',ln});first=true}
+    else{out.push({t:'p',x:l.replace(/\*\*(.+?)\*\*/g,'$1'),first,ln});first=false}
+  });
   return out;
 }
+// The text a line shows on the page (null for a scene break), as chapterBlocks reads it.
+function shownText(line){const l=String(line||'').trim();let m;if((m=l.match(/^#{1,3}\s+(.+)/)))return m[1];if(/^([*#~·•-]\s*){3,}$|^⁂$/.test(l))return null;return l.replace(/\*\*(.+?)\*\*/g,'$1')}
+const CE=(()=>{try{const d=document.createElement('div');d.contentEditable='plaintext-only';return d.contentEditable==='plaintext-only'?'plaintext-only':'true'}catch(e){return'true'}})();
 function paginate(b,L,T,g){
   const box=document.createElement('div');box.className='ly-measure';box.style.cssText=layVars(L,T,g);document.body.append(box);
   const pages=[];let pg,body,chapter='';
@@ -1208,13 +1267,15 @@ function paginate(b,L,T,g){
   const fits=()=>body.scrollHeight<=body.clientHeight+1;
   // A subheading left alone at the bottom of a page goes over with the text after it.
   const carry=()=>{const last=body.lastElementChild;if(last&&/^H[23]$/.test(last.tagName)&&body.children.length>1){last.remove();newPage();body.append(last)}else newPage()};
+  // Text on the pages can be edited: each piece knows its chapter (data-c) and line (data-i).
+  const ed=(el,meta)=>{if(meta){el.dataset.c=meta.c;if(meta.i!=null)el.dataset.i=meta.i;else el.dataset.t='1';el.contentEditable=CE;el.spellcheck=true}return el};
   const head=(el)=>{body.append(el);if(!fits()){el.remove();newPage();body.append(el)}};
-  const para=(text,cls)=>{
-    const el=mk('p',cls,text);body.append(el);if(fits())return;
+  const para=(text,cls,meta)=>{
+    const el=ed(mk('p',cls,text),meta);body.append(el);if(fits())return;
     const w=text.split(' ');let lo=0,hi=w.length;
     while(lo<hi){const mid=(lo+hi+1)>>1;el.textContent=w.slice(0,mid).join(' ');if(fits())lo=mid;else hi=mid-1}
-    if(lo===0){el.remove();if(!body.children.length){body.append(mk('p',cls,text));return}carry();return para(text,cls)}
-    el.textContent=w.slice(0,lo).join(' ');el.classList.add('ly-brk');newPage();para(w.slice(lo).join(' '),'cont');
+    if(lo===0){el.remove();if(!body.children.length){body.append(ed(mk('p',cls,text),meta));return}carry();return para(text,cls,meta)}
+    el.textContent=w.slice(0,lo).join(' ');el.classList.add('ly-brk');newPage();para(w.slice(lo).join(' '),'cont',meta);
   };
   // Title page and copyright page
   newPage('front title');
@@ -1224,11 +1285,11 @@ function paginate(b,L,T,g){
   b.chapters.forEach((c,i)=>{
     chapter=c.title||'Untitled chapter';
     if(L.recto&&pages.length%2===1)newPage('blank');
-    newPage('open');const ch=mk('div','ch');ch.append(mk('small','','Chapter '+(i+1)),mk('h1','',chapter));body.append(ch);
+    newPage('open');const ch=mk('div','ch');ch.append(mk('small','','Chapter '+(i+1)),ed(mk('h1','',chapter),{c:c.id}));body.append(ch);
     for(const k of chapterBlocks(c.text)){
-      if(k.t==='p')para(k.x,k.first?'first':'');
+      if(k.t==='p')para(k.x,k.first?'first':'',{c:c.id,i:k.ln});
       else if(k.t==='scene')head(mk('div','scene','* * *'));
-      else head(mk(k.t,'',k.x));
+      else head(ed(mk(k.t,'',k.x),{c:c.id,i:k.ln}));
     }
   });
   if(pages.length%2)newPage('blank'); // printers need an even page count
@@ -1240,6 +1301,7 @@ function paginate(b,L,T,g){
   box.remove();return pages;
 }
 async function renderLayout(){
+  clearTimeout(layTimer);const keep=lyCaret||caretNow();lyCaret=null;
   const run=++layRun,b=book(),L=lay(),T=TRIMS[L.trim]||TRIMS['6x9'];
   $('#lySt').textContent='Laying out pages…';await loadBookFonts();
   try{await Promise.race([Promise.all(['400','italic 400','600','italic 600'].map(v=>document.fonts.load(`${v} ${L.body}pt "${L.font}"`))),new Promise(r=>setTimeout(r,5000))])}catch(e){}
@@ -1249,7 +1311,7 @@ async function renderLayout(){
   if(gutter(pages.length)!==g){g=gutter(pages.length);pages=paginate(b,L,T,g)} // the margin changed with the page count
   if(run!==layRun)return;
   layCount[b.id]=pages.length;layPages=pages;$('#lyPages').style.cssText=layVars(L,T,g);
-  showPages();
+  showPages();if(keep)putCaret(keep);
   $('#lyCount').textContent=`${pages.length} pages · ${T.w}" × ${T.h}" · ${L.font} ${L.body} pt`;
   $('#lySt').textContent=`Updated ${new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit',second:'2-digit'})} · ${Math.round(performance.now()-t0)} ms`;
 }
@@ -1274,59 +1336,184 @@ $('#lyPrint').onclick=async()=>{
   addEventListener('afterprint',done);setTimeout(()=>window.print(),50);
 };
 
-/* ---------- panels, print view, Ask bar ---------- */
-const PANES={details:'Book details',sources:'Sources',expand:'Expansion guide',print:'Print settings'};
+/* ---------- sidebars: folding sections, drag to reorder, drag the edge to resize (like the Studio builder) ---------- */
+const UI={lw:264,rw:440,rwide:false,lo:['books','outline'],lc:[],ro:['details','sources','expand','print'],rc:[]};
+try{const u=JSON.parse(localStorage.getItem('ms-ui')||'{}');for(const k in UI)if(k in u&&typeof u[k]===typeof UI[k])UI[k]=u[k]}catch(e){}
+const saveUI=()=>{try{localStorage.setItem('ms-ui',JSON.stringify(UI))}catch(e){}};
+const LMIN=200,LMAX=480,RMIN=340,RMAX=900;
+function applyW(){const st=document.documentElement.style;st.setProperty('--side-w',UI.lw+'px');st.setProperty('--dock-w',(UI.rwide?Math.max(UI.rw,Math.min(RMAX,Math.round(innerWidth*.5))):UI.rw)+'px');$('#pane').classList.toggle('wide',UI.rwide);$('#dockWide').title=$('#dockWide').ariaLabel=UI.rwide?'Narrow panel':'Widen panel'}
+applyW();addEventListener('resize',applyW);
+function setupBlocks(host,ordK,shutK){
+  const blks=()=>[...host.querySelectorAll(':scope>.blk')];
+  UI[ordK].forEach(id=>{const x=blks().find(b=>b.dataset.blk===id);if(x)host.append(x)});
+  const shut=(b,on)=>{b.classList.toggle('is-closed',on);b.querySelector('.blk-t').setAttribute('aria-expanded',!on)};
+  blks().forEach(b=>shut(b,UI[shutK].includes(b.dataset.blk)));
+  const toggle=b=>{const on=!b.classList.contains('is-closed');shut(b,on);UI[shutK]=UI[shutK].filter(x=>x!==b.dataset.blk);if(on)UI[shutK].push(b.dataset.blk);saveUI()};
+  host.addEventListener('click',e=>{const t=e.target.closest('.blk-t');if(t&&t.parentElement.parentElement===host)toggle(t.parentElement)});
+  host.addEventListener('keydown',e=>{const t=e.target.closest('.blk-t');if(t&&(e.key==='Enter'||e.key===' ')){e.preventDefault();toggle(t.parentElement)}});
+  let mv=null;const clear=()=>blks().forEach(b=>b.classList.remove('drop-before','drop-after','is-moving'));
+  host.addEventListener('dragstart',e=>{const t=e.target.closest&&e.target.closest('.blk-t');if(!t||t.parentElement.parentElement!==host)return;mv=t.parentElement;e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',mv.dataset.blk);mv.classList.add('is-moving')});
+  host.addEventListener('dragover',e=>{if(!mv)return;const b=e.target.closest&&e.target.closest('.blk');if(!b||b.parentElement!==host)return;e.preventDefault();blks().forEach(x=>x.classList.remove('drop-before','drop-after'));if(b===mv)return;const r=b.getBoundingClientRect();b.classList.add(e.clientY<r.top+Math.min(r.height/2,40)?'drop-before':'drop-after')});
+  host.addEventListener('drop',e=>{if(!mv)return;e.preventDefault();const b=blks().find(x=>x.classList.contains('drop-before')||x.classList.contains('drop-after'));if(b)b.classList.contains('drop-before')?b.before(mv):b.after(mv);clear();mv=null;UI[ordK]=blks().map(x=>x.dataset.blk);saveUI()});
+  host.addEventListener('dragend',()=>{if(mv){clear();mv=null}});
+  return{open:id=>{const b=blks().find(x=>x.dataset.blk===id);if(b&&b.classList.contains('is-closed'))toggle(b);return b}};
+}
+const LB=setupBlocks($('#lblocks'),'lo','lc'),RB=setupBlocks($('#rblocks'),'ro','rc');
+function sizer(h,o){
+  let rz=null;
+  h.addEventListener('pointerdown',e=>{if(e.button>0)return;e.preventDefault();rz={x:e.clientX,w:o.get(),now:o.get()};h.setPointerCapture(e.pointerId);document.body.classList.add('is-resizing')});
+  h.addEventListener('pointermove',e=>{if(!rz)return;rz.now=rz.w+o.dir*(e.clientX-rz.x);o.live(Math.min(o.max,Math.max(o.min,rz.now)));o.el.classList.toggle('will-close',rz.now<o.min-70)});
+  const end=()=>{if(!rz)return;const w=rz.now;rz=null;document.body.classList.remove('is-resizing');o.el.classList.remove('will-close');if(w<o.min-70){applyW();o.close()}else o.set(Math.round(Math.min(o.max,Math.max(o.min,w))));saveUI();applyW();if(printMode&&layPages.length)showPages()};
+  h.addEventListener('pointerup',end);h.addEventListener('pointercancel',end);
+  h.addEventListener('dblclick',()=>{o.set(o.def);saveUI();applyW();if(printMode&&layPages.length)showPages()});
+}
+const live=(k,v)=>{document.documentElement.style.setProperty(k,v+'px');if(printMode&&layPages.length){cancelAnimationFrame(live.f);live.f=requestAnimationFrame(showPages)}};
+sizer($('#sideRz'),{el:$('#side'),dir:1,min:LMIN,max:LMAX,def:264,get:()=>UI.lw,set:w=>UI.lw=w,live:w=>live('--side-w',w),close:()=>setCollapsed(true)});
+sizer($('#dockRz'),{el:$('#pane'),dir:-1,min:RMIN,max:RMAX,def:440,get:()=>$('#pane').getBoundingClientRect().width,set:w=>{UI.rw=w;UI.rwide=false},live:w=>live('--dock-w',w),close:()=>closePane()});
+$('#dockWide').onclick=()=>{UI.rwide=!UI.rwide;saveUI();applyW();if(printMode&&layPages.length)requestAnimationFrame(showPages)};
+
+/* ---------- the right panel: Claude and the Book (Details, Sources, Expand, Print settings) ---------- */
+let dockView='claude';
+const chatShown=()=>!$('#pane').hidden&&dockView==='claude';
+function showDock(v){
+  closeDrawer();$('#pane').hidden=false;dockView=v;
+  document.querySelectorAll('.dtabs [data-view]').forEach(x=>x.setAttribute('aria-selected',x.dataset.view===v));
+  $('#chat').hidden=v!=='claude';$('#bookView').hidden=v!=='book';
+  document.body.classList.toggle('chat-open',v==='claude');afterDock();
+}
 function openPane(n){
   if(n==='claude')return openChat();
-  if(phone()&&!$('#chat').hidden)closeChat();
-  closeDrawer();pane=n;$('#pane').hidden=false;$('#paneTitle').textContent=PANES[n];
-  document.querySelectorAll('#pane [data-p]').forEach(x=>x.hidden=x.dataset.p!==n);
+  if(dockView==='claude')chatMicStop();
+  showDock('book');pane=n;
   if(n==='expand'&&selCh){$('#exCh').value=selCh;loadExpand()}
-  $('#pane .pbody').scrollTop=0;afterDock();
+  const b=RB.open(n);markPanes();
+  if(b){requestAnimationFrame(()=>{$('#bookView').scrollTop=b.offsetTop-$('#bookView').offsetTop;b.classList.add('flash');setTimeout(()=>b.classList.remove('flash'),900)})}
 }
-function closePane(){if($('#pane').hidden)return;$('#pane').hidden=true;pane=null;afterDock()}
-function markPanes(){const chat=!$('#chat').hidden;document.querySelectorAll('[data-pane]').forEach(x=>{if(x.id==='dBy'||x.closest('.lybar'))return;x.setAttribute('aria-pressed',x.dataset.pane==='claude'?chat:x.dataset.pane===pane)})}
+function closePane(){if($('#pane').hidden)return;chatMicStop();$('#pane').hidden=true;pane=null;document.body.classList.remove('chat-open');afterDock()}
+const closeChat=closePane;
+function markPanes(){const open=!$('#pane').hidden;document.querySelectorAll('[data-pane][aria-pressed]').forEach(x=>{const n=x.dataset.pane;x.setAttribute('aria-pressed',open&&(n==='claude'?dockView==='claude':dockView==='book'&&pane===n))})}
 function afterDock(){markPanes();document.body.classList.toggle('dock-open',!$('#pane').hidden);if(printMode&&layPages.length)requestAnimationFrame(showPages)}
-document.addEventListener('click',e=>{const x=e.target.closest('[data-pane]');if(!x)return;const n=x.dataset.pane,open=n==='claude'?!$('#chat').hidden:pane===n;
-  if(open&&x.getAttribute('aria-pressed')!==null&&x.id!=='dBy'&&!x.closest('.lybar'))n==='claude'?closeChat():closePane();else openPane(n)});
+document.addEventListener('click',e=>{const x=e.target.closest('[data-pane]');if(!x)return;if(x.getAttribute('aria-pressed')==='true')closePane();else openPane(x.dataset.pane)});
+$('.dtabs').onclick=e=>{const x=e.target.closest('[data-view]');if(!x)return;if(x.dataset.view==='claude')openChat();else{chatMicStop();showDock('book');pane='book';markPanes()}};
 $('#paneClose').onclick=closePane;
 function setPrint(on){
-  if(printMode===on)return;printMode=on;$('#writeView').hidden=on;$('#printView').hidden=!on;
+  if(printMode===on)return;printMode=on;$('#writeView').hidden=on;$('#printView').hidden=!on;$('#selBar').hidden=true;
   $('#vWrite').setAttribute('aria-pressed',!on);$('#vPrint').setAttribute('aria-pressed',on);$('#tPrint').setAttribute('aria-pressed',on);
-  scrollTo(0,0);if(on)renderLayout();else{if(pane==='print')closePane();requestAnimationFrame(()=>$('#doc').querySelectorAll('.dch-x').forEach(grow))}
+  scrollTo(0,0);if(on)renderLayout();else renderDoc(); // the page view picks up edits made on the printed pages
 }
 $('#vWrite').onclick=()=>setPrint(false);$('#vPrint').onclick=()=>setPrint(true);$('#tPrint').onclick=()=>setPrint(!printMode);
 $('#askBar').onsubmit=async e=>{e.preventDefault();const v=$('#askIn').value.trim();if(!v)return openChat();$('#askIn').value='';await openChat();sendChat(v)};
-addEventListener('keydown',e=>{if(e.key!=='Escape'||document.querySelector('dialog[open]'))return;if(!$('#aiPop').hidden||!$('#aiMenu').hidden)return;if(!$('#chat').hidden&&$('#chat').contains(document.activeElement))return closeChat();if(!$('#pane').hidden)closePane()});
+addEventListener('keydown',e=>{if(e.key!=='Escape'||document.querySelector('dialog[open]'))return;if(!$('#aiPop').hidden||!$('#aiMenu').hidden||!$('#selBar').hidden){hideMenu();$('#selBar').hidden=true;return}if(!$('#pane').hidden)closePane()});
 // Links from before the one-page view (#book, #sources …) open the matching panel.
 {const h=location.hash.slice(1),old={book:'details',sources:'sources',record:'sources',expand:'expand',chapters:''};
  if(h){history.replaceState(null,'',location.pathname+location.search);if(old[h])setTimeout(()=>openPane(old[h]));else if(h==='layout')setTimeout(()=>setPrint(true))}}
 
-/* ---------- Edit with Claude: select text in a chapter, right-click (or the chip on phones) ---------- */
+/* ---------- editing on the printed pages ---------- */
+const lyEls=(cid,i)=>[...$('#lyPages').querySelectorAll('[data-c]')].filter(x=>x.dataset.c===cid&&x.dataset.i===String(i));
+const lyText=(cid,i)=>lyEls(cid,i).map(x=>x.textContent.replace(/\n/g,' ')).join(' ');
+function setLine(c,i,text){const L=c.text.split('\n'),m=(L[i]||'').match(/^\s*(#{1,3}\s+)/);L[i]=(m?m[1]:'')+text;c.text=L.join('\n')}
+const offIn=(el,node,o)=>{const r=document.createRange();r.selectNodeContents(el);try{r.setEnd(node,o)}catch(e){return 0}return r.toString().length};
+// Where the cursor is, as chapter + line + characters into that line (pages are rebuilt as you type).
+function caretNow(){
+  const sel=getSelection();if(!sel||!sel.rangeCount)return null;const n=sel.focusNode,el=n&&(n.nodeType===1?n:n.parentElement).closest('#lyPages [data-c]');if(!el)return null;
+  if(el.dataset.t)return{c:el.dataset.c,t:1,off:offIn(el,n,sel.focusOffset)};
+  let off=0;for(const x of lyEls(el.dataset.c,el.dataset.i)){if(x===el){off+=offIn(el,n,sel.focusOffset);break}off+=x.textContent.length+1}
+  return{c:el.dataset.c,i:+el.dataset.i,off};
+}
+function putCaret(k){
+  const els=k.t?[...$('#lyPages').querySelectorAll('[data-t]')].filter(x=>x.dataset.c===k.c):lyEls(k.c,k.i);if(!els.length)return;
+  let off=k.off,el=els[els.length-1];for(const x of els){if(off<=x.textContent.length){el=x;break}off-=x.textContent.length+1}
+  off=Math.max(0,Math.min(off,el.textContent.length));el.focus({preventScroll:true});
+  const tw=document.createTreeWalker(el,NodeFilter.SHOW_TEXT),r=document.createRange();let t,set=false;
+  while((t=tw.nextNode())){if(off<=t.length){r.setStart(t,off);set=true;break}off-=t.length}
+  if(!set){r.selectNodeContents(el);r.collapse(false)}else r.collapse(true);
+  const sel=getSelection();sel.removeAllRanges();sel.addRange(r);
+  const b=el.getBoundingClientRect();if(b.bottom<70||b.top>innerHeight-40)el.scrollIntoView({block:'center'});
+}
+$('#lyPages').addEventListener('input',e=>{
+  const el=e.target.closest&&e.target.closest('[data-c]');if(!el)return;const c=chap(el.dataset.c);if(!c)return;
+  if(el.dataset.t)c.title=el.textContent.replace(/\s+/g,' ').trim();else setLine(c,+el.dataset.i,lyText(c.id,el.dataset.i));
+  save();scheduleLayout(900);renderHead();outlineItem(c);
+});
+$('#lyPages').addEventListener('keydown',e=>{
+  const el=e.target.closest&&e.target.closest('[data-c]');if(!el)return;
+  // Enter splits the paragraph and Backspace at its start joins it to the one before. The page is
+  // changed at once (so typing carries on in the right place) and laid out again a moment later.
+  if(e.key==='Enter'){e.preventDefault();if(el.dataset.t||e.isComposing)return;const k=caretNow();if(!k)return;const c=chap(k.c),full=lyText(c.id,k.i);
+    setLine(c,k.i,full.slice(0,k.off));const L=c.text.split('\n');L.splice(k.i+1,0,full.slice(k.off));c.text=L.join('\n');
+    const sel=getSelection(),inEl=offIn(el,sel.focusNode,sel.focusOffset),frags=lyEls(c.id,k.i);
+    frags.slice(frags.indexOf(el)+1).forEach(x=>x.remove());
+    $('#lyPages').querySelectorAll('[data-i]').forEach(x=>{if(x.dataset.c===c.id&&+x.dataset.i>k.i)x.dataset.i=+x.dataset.i+1});
+    el.textContent=el.textContent.slice(0,inEl);const n=el.cloneNode(false);n.className='';n.dataset.i=k.i+1;n.textContent=full.slice(k.off);el.after(n);
+    putCaret({c:c.id,i:k.i+1,off:0});save();renderHead();scheduleLayout(700)}
+  else if(e.key==='Backspace'&&!el.dataset.t&&getSelection().isCollapsed){const k=caretNow();if(!k||k.off!==0)return;const c=chap(k.c),L=c.text.split('\n');
+    let p=k.i-1;while(p>=0&&!L[p].trim())p--;if(p<0||shownText(L[p])==null)return;e.preventDefault();
+    const at=shownText(L[p]).length,cur=lyText(c.id,k.i);L[p]=L[p].replace(/\s+$/,'')+cur;L.splice(p+1,k.i-p);c.text=L.join('\n');
+    const prev=lyEls(c.id,p);lyEls(c.id,k.i).forEach(x=>x.remove());
+    $('#lyPages').querySelectorAll('[data-i]').forEach(x=>{if(x.dataset.c===c.id&&+x.dataset.i>k.i)x.dataset.i=+x.dataset.i-(k.i-p)});
+    if(prev.length)prev[prev.length-1].textContent+=cur;
+    putCaret({c:c.id,i:p,off:at});save();renderHead();scheduleLayout(700)}
+});
+$('#lyPages').addEventListener('paste',e=>{if(!e.target.closest||!e.target.closest('[data-c]'))return;e.preventDefault();document.execCommand('insertText',false,(e.clipboardData.getData('text/plain')||'').replace(/\s*\n+\s*/g,' '))});
+
+/* ---------- Edit with Claude: select text in a chapter → a bar of edits (or right-click) ---------- */
 let aiSel=null,aiText='';
-function selInfo(){const t=document.activeElement;if(!t||!t.classList||!t.classList.contains('dch-x'))return null;const a=t.selectionStart,b=t.selectionEnd;if(b-a<2)return null;const id=t.closest('.dch').dataset.id;return{t,id,a,b,text:t.value.slice(a,b)}}
+function selInfo(){const t=document.activeElement;if(!t||!t.classList||!(t.classList.contains('dch-x')||t.classList.contains('dch-t')))return null;const a=t.selectionStart,b=t.selectionEnd;if(b-a<2)return null;const id=t.closest('.dch').dataset.id;return{t,id,field:t.classList.contains('dch-t')?'t':'x',a,b,text:t.value.slice(a,b)}}
 function hideMenu(){$('#aiMenu').hidden=true}
+// Screen position of a character in a text box, by copying the box's text into a hidden twin.
+function caretXY(el,pos){
+  const cs=getComputedStyle(el),m=document.createElement('div');
+  ['boxSizing','width','paddingTop','paddingRight','paddingBottom','paddingLeft','borderTopWidth','borderRightWidth','borderBottomWidth','borderLeftWidth','fontFamily','fontSize','fontWeight','fontStyle','letterSpacing','lineHeight','textTransform','wordSpacing','textIndent','tabSize'].forEach(k=>m.style[k]=cs[k]);
+  Object.assign(m.style,{position:'absolute',visibility:'hidden',top:'0',left:'-9999px',whiteSpace:el.tagName==='INPUT'?'pre':'pre-wrap',overflowWrap:'break-word'});
+  m.textContent=el.value.slice(0,pos);const sp=document.createElement('span');sp.textContent=el.value.slice(pos)||'.';m.append(sp);document.body.append(m);
+  const r=el.getBoundingClientRect(),o={x:r.left+sp.offsetLeft-el.scrollLeft,y:r.top+sp.offsetTop-el.scrollTop,h:parseFloat(cs.lineHeight)||24};m.remove();return o;
+}
+const QUICK={};document.querySelectorAll('.aiquick [data-q]').forEach((x,i)=>QUICK[['improve','shorten','expand','grammar'][i]]=x.dataset.q);
+let selF=0;
+function updSel(){cancelAnimationFrame(selF);selF=requestAnimationFrame(()=>{
+  const bar=$('#selBar'),s=selInfo();
+  if(!s||!MS.ai||printMode||!$('#aiPop').hidden||!$('#aiMenu').hidden||chatBusy){bar.hidden=true;return}
+  aiSel=s;bar.hidden=false;const bw=bar.offsetWidth,bh=bar.offsetHeight,st=caretXY(s.t,s.a),en=caretXY(s.t,s.b),top0=phone()?64:70;
+  let top=st.y-bh-10;if(touch||top<top0)top=en.y+en.h+10;
+  if(en.y<0||st.y>innerHeight||top>innerHeight-bh-8){bar.hidden=true;return}
+  bar.style.left=Math.max(8,Math.min(st.x-16,innerWidth-bw-8))+'px';bar.style.top=Math.max(top0,top)+'px';
+})}
+['mouseup','keyup','select'].forEach(ev=>$('#doc').addEventListener(ev,updSel));
+document.addEventListener('selectionchange',updSel);
+$('#doc').addEventListener('focusout',()=>setTimeout(updSel));
+$('#doc').addEventListener('input',()=>{$('#selBar').hidden=true});
+addEventListener('scroll',()=>{if(!$('#selBar').hidden)updSel();hideMenu()},{passive:true});
+$('#selBar').addEventListener('pointerdown',e=>e.preventDefault()); // keeps the selection
+$('#selBar').onclick=e=>{
+  const x=e.target.closest('[data-s]'),s=selInfo()||aiSel;if(!x||!s)return;const k=x.dataset.s,r=$('#selBar').getBoundingClientRect();$('#selBar').hidden=true;
+  if(k==='copy')return copy(s.text);
+  if(k==='ask')return askAbout(s);
+  openAiPop(s,{x:r.left,y:r.bottom+8});if(QUICK[k])aiRewrite(QUICK[k]);
+};
+async function askAbout(s){
+  const c=chap(s.id);await openChat();const q=`About this ${s.field==='t'?'chapter title':'passage'} in “${(c&&c.title)||'Untitled'}”:\n"${s.text.length>1500?s.text.slice(0,1500)+'…':s.text}"\n\n`;
+  const i=$('#chatIn');i.value=q;fitIn();updSend();i.focus();i.setSelectionRange(q.length,q.length);
+}
 $('#doc').addEventListener('contextmenu',e=>{
-  if(!e.target.classList.contains('dch-x')||e.shiftKey)return;const s=selInfo();if(!s)return;
-  e.preventDefault();aiSel=s;const m=$('#aiMenu');m.hidden=false;
-  m.querySelector('[data-m=ai]').hidden=!MS.ai;
+  if(!(e.target.classList.contains('dch-x')||e.target.classList.contains('dch-t'))||e.shiftKey)return;const s=selInfo();if(!s)return;
+  e.preventDefault();aiSel=s;$('#selBar').hidden=true;const m=$('#aiMenu');m.hidden=false;
+  m.querySelectorAll('[data-m=ai],[data-m=ask]').forEach(x=>x.hidden=!MS.ai);
   m.style.left=Math.min(e.clientX,innerWidth-m.offsetWidth-8)+'px';m.style.top=Math.min(e.clientY,innerHeight-m.offsetHeight-8)+'px';
 });
 document.addEventListener('pointerdown',e=>{if(!$('#aiMenu').hidden&&!e.target.closest('#aiMenu'))hideMenu()},true);
-addEventListener('scroll',hideMenu,{passive:true});
 $('#aiMenu').onclick=async e=>{
-  const x=e.target.closest('[data-m]');if(!x||!aiSel)return;hideMenu();const s=aiSel;
-  if(x.dataset.m==='ai')return openAiPop(s,{x:parseFloat($('#aiMenu').style.left),y:parseFloat($('#aiMenu').style.top)});
+  const x=e.target.closest('[data-m]');if(!x||!aiSel)return;hideMenu();const s=aiSel,k=x.dataset.m;
+  if(k==='ai')return openAiPop(s,{x:parseFloat($('#aiMenu').style.left),y:parseFloat($('#aiMenu').style.top)});
+  if(k==='ask')return askAbout(s);
+  const sel=()=>{s.t.focus();s.t.setSelectionRange(s.a,s.b)};
+  if(k==='del'){sel();return putText(s.t,'')}
+  if(k==='paste'){let t;try{t=await navigator.clipboard.readText()}catch(err){toast('Paste was blocked here: use ⌘V / Ctrl+V');return}sel();return putText(s.t,s.field==='t'?t.replace(/\s*\n+\s*/g,' '):t)}
   try{await navigator.clipboard.writeText(s.text)}catch(err){toast('Copy was blocked here: use ⌘C / Ctrl+C');return}
-  if(x.dataset.m==='cut'){s.t.focus();s.t.setSelectionRange(s.a,s.b);putText(s.t,'')}
+  if(k==='cut'){sel();putText(s.t,'')}
 };
-// Phones and tablets have no right-click: a chip appears while text is selected.
-if(touch)document.addEventListener('selectionchange',()=>{const s=selInfo();$('#aiChip').hidden=!s||!MS.ai||!$('#aiPop').hidden;if(s)aiSel=s});
-$('#aiChip').addEventListener('pointerdown',e=>e.preventDefault());
-$('#aiChip').onclick=()=>{const s=selInfo()||aiSel;if(s)openAiPop(s)};
 function openAiPop(s,at){
-  aiSel=s;aiText='';const p=$('#aiPop');$('#aiChip').hidden=true;
-  $('#aiSel').textContent=s.text;$('#aiOut').hidden=true;$('#aiOut').textContent='';$('#aiActs').hidden=true;$('#aiSt').textContent='';$('#aiIn').value='';
+  aiSel=s;aiText='';const p=$('#aiPop');$('#selBar').hidden=true;
+  $('#aiSel').textContent=s.text;$('#aiOut').hidden=true;$('#aiOut').textContent='';$('#aiActs').hidden=true;$('#aiSt').textContent='';$('#aiIn').value='';$('#aiIns').hidden=s.field==='t';
   p.hidden=false;
   if(at&&!phone()){p.style.left=Math.max(12,Math.min(at.x,innerWidth-p.offsetWidth-12))+'px';p.style.top=Math.max(12,Math.min(at.y,innerHeight-p.offsetHeight-12))+'px'}
   if(!touch)$('#aiIn').focus();
@@ -1339,11 +1526,13 @@ async function aiRewrite(ask){
   const s=aiSel;if(!s)return;const c=chap(s.id);if(!c)return closeAiPop();
   const ai_=await getAI();if(!ai_)return;
   aiLast=ask;const run=++aiRun,p=$('#aiPop');p.classList.add('busy');$('#aiActs').hidden=true;$('#aiOut').hidden=false;$('#aiOut').textContent='';$('#aiSt').textContent='Claude is rewriting…';
-  const before=c.text.slice(Math.max(0,s.a-1500),s.a),after=c.text.slice(s.b,s.b+800);
+  const where=s.field==='t'?`This is (part of) the chapter title: "${c.title}". Return a title only, on one line.`
+    :`CHAPTER: "${c.title}"\nTEXT JUST BEFORE THE PASSAGE:\n---\n${c.text.slice(Math.max(0,s.a-1500),s.a)}\n---\nTHE PASSAGE TO REWRITE:\n---\n${s.text}\n---\nTEXT JUST AFTER:\n---\n${c.text.slice(s.b,s.b+800)}\n---`;
   try{
-    const r=await ai_(`You are editing a passage of the author's book, working inside their document.\n\n${ctx(book(),c.id)}\n\nCHAPTER: "${c.title}"\nTEXT JUST BEFORE THE PASSAGE:\n---\n${before}\n---\nTHE PASSAGE TO REWRITE:\n---\n${s.text}\n---\nTEXT JUST AFTER:\n---\n${after}\n---\n\nInstruction from the author: ${ask}\n\nRules: keep the author's voice and point of view. For true books never invent facts, names, dates, quotes or events. Keep the same paragraph breaks unless the instruction says otherwise. It must read smoothly with the text before and after. Return only the new passage: no quotes around it, no heading, no comment.`,{onText:({text})=>{if(run===aiRun)$('#aiOut').textContent=text}});
+    const r=await ai_(`You are editing the author's book, working inside their document.\n\n${ctx(book(),c.id)}\n\n${where}${s.field==='t'?`\nTHE TEXT TO REWRITE: ${s.text}`:''}\n\nInstruction from the author: ${ask}\n\nRules: keep the author's voice and point of view. For true books never invent facts, names, dates, quotes or events. Keep the same paragraph breaks unless the instruction says otherwise. It must read smoothly with the text around it. Return only the new text: no quotes around it, no heading, no comment.`,{onText:({text})=>{if(run===aiRun)$('#aiOut').textContent=text}});
     if(run!==aiRun)return;
-    aiText=r.text.trim().replace(/^["“](.*)["”]$/s,'$1');$('#aiOut').textContent=aiText;$('#aiSt').textContent='';$('#aiActs').hidden=!aiText;
+    aiText=r.text.trim().replace(/^["“](.*)["”]$/s,'$1');if(s.field==='t')aiText=aiText.replace(/\s*\n+\s*/g,' ');
+    $('#aiOut').textContent=aiText;$('#aiSt').textContent='';$('#aiActs').hidden=!aiText;
   }catch(err){if(run===aiRun)$('#aiSt').textContent=errText(err)}
   if(run===aiRun)p.classList.remove('busy');
 }
@@ -1356,7 +1545,7 @@ function putText(t,text){
   if(!ok){t.setRangeText(text,t.selectionStart,t.selectionEnd,'end');t.dispatchEvent(new Event('input',{bubbles:true}))}
 }
 function placeAi(after){
-  const s=aiSel,a=document.getElementById('ch-'+s.id),t=a&&a.querySelector('.dch-x');if(!t||!aiText)return;
+  const s=aiSel,a=document.getElementById('ch-'+s.id),t=a&&a.querySelector(s.field==='t'?'.dch-t':'.dch-x');if(!t||!aiText)return;
   // The text may have changed while Claude worked: find the passage again.
   let i=t.value.slice(s.a,s.b)===s.text?s.a:t.value.indexOf(s.text);
   if(i<0){toast('That passage changed, so nothing was replaced. Copy the new version instead.');return}
