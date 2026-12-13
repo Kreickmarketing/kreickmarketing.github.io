@@ -7,8 +7,10 @@ import { listSessions, missingTable, NO_TABLE, saveSession } from "@/lib/manuscr
 //   save   { book }  → saves the whole book (not its Claude chat)
 //   delete { id }    → deletes the book and its chat
 //   chat   { id }    → the Claude conversation about this book, as the page shows it
-//   clear  { id }    → starts a new conversation (the book stays as it is)
-//   saveSession { id } → saves the open chat to the book's library, with Claude's summary
+//   clear  { id, discard? } → starts a new conversation (the book stays as it is); discard also
+//                       removes the chat's library entry if only the auto-save made it
+//   saveSession { id, auto? } → saves the open chat to the book's library, with Claude's summary
+//                       (auto: the every-minute auto-save, no summary, skipped if nothing changed)
 //   sessions    { id } → the book's library: saved sessions, newest first (no transcripts)
 // Only CRM members get past the check, and Row Level Security lets each one reach only their own books.
 export const dynamic = "force-dynamic";
@@ -51,14 +53,18 @@ export async function POST(request: Request) {
     return NextResponse.json({ messages: chatForDisplay(Array.isArray(data?.chat) ? data.chat : []) });
   }
   if (b.action === "clear") {
+    if (b.discard === true) {
+      const { data } = await books().select("session_id").eq("id", id).maybeSingle();
+      if (data?.session_id) await supabase.from("manuscript_sessions").delete().eq("id", data.session_id).eq("auto", true);
+    }
     let { error } = await books().update({ chat: [], session_id: null }).eq("id", id);
     // Before manuscript-sessions.sql has run there is no session_id column: clear the chat alone.
     if (missingTable(error)) ({ error } = await books().update({ chat: [] }).eq("id", id));
     return error ? fail(error.message, 500) : NextResponse.json({ ok: true });
   }
   if (b.action === "saveSession") {
-    const r = await saveSession(supabase, member.user.id, id);
-    return r.error ? fail(r.error, r.error === NO_TABLE ? 503 : 400) : NextResponse.json({ session: r.session });
+    const r = await saveSession(supabase, member.user.id, id, b.auto === true);
+    return r.error ? fail(r.error, r.error === NO_TABLE ? 503 : 400) : NextResponse.json({ session: r.session, unchanged: !!r.unchanged });
   }
   if (b.action === "sessions") {
     const { sessions, error } = await listSessions(supabase, id);

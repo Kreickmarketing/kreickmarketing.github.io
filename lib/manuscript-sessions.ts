@@ -9,9 +9,9 @@ import { aiReady, ask, chatForDisplay, type Book, type Library } from "@/lib/man
 //   every message (the shallow look); search() and read() are its tools for the deep look.
 
 type Db = Awaited<ReturnType<typeof getServerSupabase>>;
-export type SessionRow = { id: string; title: string; summary: string; topics: string; messages: number; created_at: string; updated_at: string };
+export type SessionRow = { id: string; title: string; summary: string; topics: string; messages: number; auto: boolean; created_at: string; updated_at: string };
 
-const LIST = "id, title, summary, topics, messages, created_at, updated_at";
+const LIST = "id, title, summary, topics, messages, auto, created_at, updated_at";
 const day = (t: string) => t.slice(0, 10);
 export const NO_TABLE = "Saving sessions needs one more Supabase step: run supabase/manuscript-sessions.sql.";
 export const missingTable = (e: { code?: string; message?: string } | null) =>
@@ -28,9 +28,12 @@ export function transcriptText(history: Anthropic.Beta.BetaMessageParam[]) {
 }
 
 // Claude's write-up of one session. Without Claude (or if it fails) a plain one is made instead.
-async function summarize(book: Book, transcript: string) {
+function plainSummary(transcript: string) {
   const first = transcript.match(/^Author: (.*)$/m)?.[1] ?? "Chat";
-  const plain = { title: first.slice(0, 80), summary: transcript.slice(0, 600), topics: "" };
+  return { title: first.slice(0, 80), summary: transcript.slice(0, 600), topics: "" };
+}
+async function summarize(book: Book, transcript: string) {
+  const plain = plainSummary(transcript);
   if (!aiReady()) return plain;
   const prompt = `This is a working session between an author and Claude about the book "${book.title || "Untitled"}". Write the entry for the book's library of past sessions, so a later session can tell at a glance what happened here and whether to open the full conversation.
 
@@ -59,14 +62,28 @@ export async function listSessions(db: Db, bookId: string) {
 }
 
 // Saves the book's open chat to its library. Returns the saved row, or an error message.
-export async function saveSession(db: Db, userId: string, bookId: string): Promise<{ session?: SessionRow; error?: string }> {
+// auto (the every-minute auto-save): keeps the conversation only, without asking Claude for a
+// summary, and does nothing if the chat hasn't changed since the last save.
+export async function saveSession(db: Db, userId: string, bookId: string, auto = false): Promise<{ session?: SessionRow; error?: string; unchanged?: boolean }> {
   const { data: row, error } = await db.from("manuscript_books").select("data, chat, session_id").eq("id", bookId).maybeSingle();
   if (missingTable(error)) return { error: NO_TABLE };
   if (error || !row) return { error: "Save the book first, then try again" };
   const history = (Array.isArray(row.chat) ? row.chat : []) as Anthropic.Beta.BetaMessageParam[];
   const transcript = transcriptText(history);
   if (!transcript.trim()) return { error: "There's nothing in this chat to save yet" };
-  const fields = { ...(await summarize(row.data as Book, transcript)), transcript, messages: chatForDisplay(history).length };
+  const messages = chatForDisplay(history).length;
+  if (auto && row.session_id) {
+    const { data: old, error: e } = await db.from("manuscript_sessions").select(LIST).eq("id", row.session_id).maybeSingle();
+    if (e) return { error: missingTable(e) ? NO_TABLE : e.message };
+    if (old && (old as SessionRow).messages === messages) return { session: old as SessionRow, unchanged: true };
+    if (old) {
+      const keep = (old as SessionRow).auto ? plainSummary(transcript) : {};
+      const { data, error: u } = await db.from("manuscript_sessions").update({ ...keep, transcript, messages }).eq("id", row.session_id).select(LIST).maybeSingle();
+      if (u) return { error: u.message };
+      if (data) return { session: data as SessionRow };
+    }
+  }
+  const fields = { ...(auto ? plainSummary(transcript) : await summarize(row.data as Book, transcript)), transcript, messages, auto };
 
   if (row.session_id) {
     const { data, error: e } = await db.from("manuscript_sessions").update(fields).eq("id", row.session_id).select(LIST).maybeSingle();
@@ -90,7 +107,8 @@ export async function libraryFor(db: Db, bookId: string): Promise<Library | null
   if (!sessions.length) index += "(No saved sessions yet.)";
   let shown = 0;
   for (const s of sessions) {
-    const entry = `\n## ${s.title || "Untitled session"} · saved ${day(s.updated_at)} · ${s.messages} messages · session_id ${s.id}\n${s.topics ? "Topics: " + s.topics + "\n" : ""}${s.summary}\n`;
+    const head = `\n## ${s.title || "Untitled session"} · saved ${day(s.updated_at)} · ${s.messages} messages · session_id ${s.id}\n`;
+    const entry = s.auto ? head + "(Auto-saved; no summary yet. Its opening:)\n" + s.summary.slice(0, 300) + "\n" : head + `${s.topics ? "Topics: " + s.topics + "\n" : ""}${s.summary}\n`;
     if (index.length + entry.length > 24_000) break;
     index += entry; shown++;
   }

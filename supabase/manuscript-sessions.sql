@@ -29,6 +29,9 @@ create or replace trigger manuscript_sessions_updated_at before update on public
   for each row execute function public.set_updated_at();
 
 alter table public.manuscript_books add column if not exists session_id uuid;
+-- auto: saved only by the every-minute auto-save (no summary from Claude yet). "Clear → No, clear chat"
+-- removes such an entry; Save session (or Clear → Yes) writes Claude's summary and sets it to false.
+alter table public.manuscript_sessions add column if not exists auto boolean not null default false;
 
 alter table public.manuscript_sessions enable row level security;
 

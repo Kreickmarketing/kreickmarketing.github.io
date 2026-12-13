@@ -155,6 +155,7 @@ body.chat-open #askBtn{display:none}
 #chat header .row{flex-wrap:nowrap;gap:6px}#chat header .btn{white-space:nowrap}#chat header>div:first-child{min-width:0}
 @media(max-width:480px){#chat header{padding-left:14px;padding-right:12px}#chat header h2{font-size:1.15rem;white-space:nowrap}#chat header .btn.sm{padding:0 10px;font-size:.8rem}}
 .dlg-note{color:var(--muted);font-size:.9rem;margin-top:0}
+.dl-opts{display:grid;gap:8px;margin:4px 0 16px}.dl-opts .btn{width:100%}
 #libBox h3{font-size:1rem;margin:22px 0 4px;color:var(--ink)}
 #libBox details{border-top:1px solid var(--line);padding:8px 0}
 #libBox summary{cursor:pointer;color:var(--ink);list-style-position:outside}
@@ -190,6 +191,7 @@ body.claude-working main,body.claude-working .top .row,body.claude-working .tabs
     <div class="row">
       <select id="bookSel" aria-label="Book"></select>
       <button class="btn ghost sm" id="bkNew">New book</button>
+      <button class="btn ghost sm" id="bkSave" type="button">Save session</button>
       <button class="btn ghost sm" id="bkExport">Download book</button>
       <button class="btn ghost sm" id="bkDel">Delete</button>
     </div>
@@ -320,6 +322,7 @@ body.claude-working main,body.claude-working .top .row,body.claude-working .tabs
   <input type="file" id="chatFile" multiple hidden accept="image/*,.pdf,.docx,.txt,.md,.markdown,.csv,.tsv,.json,.html,.htm,.xml,.rtf,.fountain,text/*">
   <div class="row sb"><div class="tools"><button class="btn ico" id="chatAdd" type="button" aria-label="Add files" title="Add files"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button class="btn ico" id="chatMic" type="button" aria-pressed="false" aria-label="Speak" title="Speak" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><span id="chatSt"></span></div><button class="btn pri" id="chatSend">Send</button></div></form>
 </aside>
+<dialog id="dlDlg" aria-labelledby="dlHead"><p id="dlHead">Download this book as</p><div class="dl-opts"><button class="btn" type="button" data-fmt="docx">Word (.docx)</button><button class="btn" type="button" data-fmt="pdf">PDF</button><button class="btn" type="button" data-fmt="md">Markdown (.md)</button></div><div class="row" style="justify-content:flex-end"><button class="btn" id="dlCancel" type="button">Cancel</button></div></dialog>
 <dialog id="clearDlg"><p>Would you like to back up this session to this book?</p><p class="dlg-note">It's saved to the book's library with a short summary, so Claude can look back at it later.</p><div class="row" style="justify-content:flex-end"><button class="btn" id="clrCancel" type="button">Cancel</button><button class="btn" id="clrNo" type="button">No, clear chat</button><button class="btn pri" id="clrYes" type="button">Yes</button></div></dialog>
 <dialog id="dlg"><p id="dlgMsg"></p><div class="row" style="justify-content:flex-end"><button class="btn" value="no" id="dlgNo">Cancel</button><button class="btn pri" id="dlgYes">Delete</button></div></dialog>
 <div id="toast" role="status"></div>
@@ -367,7 +370,7 @@ function makeDictation(){
       rec.start();on.state({state:'listening'})},
     stop:async()=>{if(rec)rec.stop()}};
 }
-const downloads={save:async({filename,data})=>{const u=URL.createObjectURL(new Blob([data],{type:'text/markdown'}));const a=document.createElement('a');a.href=u;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000)}};
+const downloads={save:async({filename,data,type})=>{const u=URL.createObjectURL(data instanceof Blob?data:new Blob([data],{type:type||'text/markdown'}));const a=document.createElement('a');a.href=u;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000)}};
 
 const KINDS={
  memoir:{label:'Memoir',focus:['Scenes and memories','Emotional truth','The people in the story','What the reader takes away','Time, place and background'],ask:'Ask for specific memories and scenes: "Take me back to the moment when…", who else was in the room, what the author believed then that they no longer believe, sensory detail, what they never said out loud.'},
@@ -408,9 +411,9 @@ function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clea
 function setSt(t){$('#saveSt').textContent=t}
 
 /* ---------- saving ---------- */
-const timers={},busy={},again={};
+const timers={},busy={},again={},unsaved=new Set(),chatDirty={};
 function save(b=book()){
-  b.updated=Date.now();
+  b.updated=Date.now();unsaved.add(b.id);
   if(b.sample){b.sample=false;}
   if(mode==='loading'){setSt('Unsaved changes…');return}
   if(mode==='off'){setSt(MS.dbError);return}
@@ -422,7 +425,8 @@ async function write(b){
   if(mode!=='db')return;
   if(busy[b.id]){again[b.id]=true;return}
   busy[b.id]=true;
-  try{await post(BASE+'/api',{action:'save',book:JSON.parse(JSON.stringify(b))});setSt('Saved')}
+  const at=b.updated;
+  try{await post(BASE+'/api',{action:'save',book:JSON.parse(JSON.stringify(b))});setSt('Saved');if(b.updated===at)unsaved.delete(b.id)}
   catch(e){setSt('Not saved. '+(e&&e.message||''))}
   busy[b.id]=false;
   if(again[b.id]){again[b.id]=false;await write(b)}
@@ -680,8 +684,93 @@ function bookMd(b){
   return s;
 }
 async function copy(t){try{await navigator.clipboard.writeText(t);toast('Copied')}catch(e){toast('Copy was blocked in this view')}}
-async function saveFile(name,data){if(!dl)return copy(data);try{await dl.save({filename:name,data});toast('Saved '+name)}catch(e){if(e&&e.code!=='declined')toast('Could not save the file')}}
-$('#bkExport').onclick=()=>saveFile(slug(book().title)+'.md',bookMd(book()));
+async function saveFile(name,data,type){if(!dl)return copy(data);try{await dl.save({filename:name,data,type});toast('Downloaded '+name)}catch(e){if(e&&e.code!=='declined')toast('Could not save the file')}}
+
+/* The book as headings and paragraphs, for Word and PDF (the same content as the Markdown). */
+function bookParts(b){
+  const out=[{t:'title',x:b.title||'Untitled book'}];
+  if(b.subtitle)out.push({t:'subtitle',x:b.subtitle});
+  if(b.author)out.push({t:'author',x:'by '+b.author});
+  const paras=(t,kind='p')=>String(t||'').split(/\n{2,}/).map(x=>x.trim()).filter(Boolean).forEach(x=>out.push({t:kind,x}));
+  b.chapters.forEach((c,i)=>{out.push({t:'h1',x:`${i+1}. ${c.title||'Untitled chapter'}`});paras(c.text);
+    if(c.guide){out.push({t:'h2',x:'Expansion guide'});paras(guideText(c.guide,'').trim())}});
+  if(b.record.length){out.push({t:'h1',x:'Recorded answers'});b.record.forEach(r=>{out.push({t:'h2',x:r.q});paras(r.prose)})}
+  return out;
+}
+/* Word: a small .docx put together here (no add-ons). Chapters start on a new page and show in Word's navigation pane. */
+const DOCX='application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+function crc32(u){const t=crc32.t||(crc32.t=Array.from({length:256},(_,n)=>{let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;return c>>>0}));let x=-1;for(let i=0;i<u.length;i++)x=t[(x^u[i])&255]^(x>>>8);return(x^-1)>>>0}
+function zipBlob(files,type){
+  const enc=new TextEncoder(),parts=[],cent=[];let off=0;
+  for(const f of files){const n=enc.encode(f.name),d=enc.encode(f.data),crc=crc32(d);
+    const h=new DataView(new ArrayBuffer(30));[[0,0x04034b50,4],[4,20],[6,0x0800],[12,0x21],[14,crc,4],[18,d.length,4],[22,d.length,4],[26,n.length]].forEach(([o,v,w])=>w?h.setUint32(o,v,true):h.setUint16(o,v,true));
+    const c=new DataView(new ArrayBuffer(46));[[0,0x02014b50,4],[4,20],[6,20],[8,0x0800],[14,0x21],[16,crc,4],[20,d.length,4],[24,d.length,4],[28,n.length],[42,off,4]].forEach(([o,v,w])=>w?c.setUint32(o,v,true):c.setUint16(o,v,true));
+    parts.push(h,n,d);cent.push(c,n);off+=30+n.length+d.length}
+  const size=cent.reduce((a,x)=>a+x.byteLength,0),e=new DataView(new ArrayBuffer(22));
+  [[0,0x06054b50,4],[8,files.length],[10,files.length],[12,size,4],[16,off,4]].forEach(([o,v,w])=>w?e.setUint32(o,v,true):e.setUint16(o,v,true));
+  return new Blob([...parts,...cent,e],{type});
+}
+function bookDocx(b){
+  const W='xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"',X='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+  const xe=t=>String(t).replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g,'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  const STY={title:'Title',subtitle:'Subtitle',author:'Author',h1:'Heading1',h2:'Heading2',p:''};
+  const body=bookParts(b).map(({t,x})=>'<w:p>'+(STY[t]?'<w:pPr><w:pStyle w:val="'+STY[t]+'"/></w:pPr>':'')+'<w:r>'+String(x).split('\n').map((l,i)=>(i?'<w:br/>':'')+'<w:t xml:space="preserve">'+xe(l)+'</w:t>').join('')+'</w:r></w:p>').join('');
+  const st=(id,name,ppr,rpr)=>`<w:style w:type="paragraph" w:styleId="${id}"><w:name w:val="${name}"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:qFormat/><w:pPr>${ppr}</w:pPr><w:rPr>${rpr}</w:rPr></w:style>`;
+  const styles=`${X}<w:styles ${W}><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Georgia" w:hAnsi="Georgia" w:cs="Georgia" w:eastAsia="Georgia"/><w:sz w:val="24"/><w:szCs w:val="24"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="160" w:line="360" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style>`
+    +st('Title','Title','<w:spacing w:before="2880" w:after="240"/><w:jc w:val="center"/>','<w:sz w:val="64"/><w:szCs w:val="64"/>')
+    +st('Subtitle','Subtitle','<w:spacing w:after="240"/><w:jc w:val="center"/>','<w:i/><w:sz w:val="32"/><w:szCs w:val="32"/>')
+    +st('Author','Author','<w:spacing w:before="480"/><w:jc w:val="center"/>','<w:sz w:val="28"/><w:szCs w:val="28"/>')
+    +st('Heading1','heading 1','<w:keepNext/><w:pageBreakBefore/><w:spacing w:before="480" w:after="240"/><w:outlineLvl w:val="0"/>','<w:b/><w:sz w:val="40"/><w:szCs w:val="40"/>')
+    +st('Heading2','heading 2','<w:keepNext/><w:spacing w:before="360" w:after="120"/><w:outlineLvl w:val="1"/>','<w:b/><w:sz w:val="30"/><w:szCs w:val="30"/>')
+    +'</w:styles>';
+  const R='http://schemas.openxmlformats.org/officeDocument/2006/relationships/';
+  return zipBlob([
+    {name:'[Content_Types].xml',data:X+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>'},
+    {name:'_rels/.rels',data:X+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="'+R+'officeDocument" Target="word/document.xml"/></Relationships>'},
+    {name:'word/_rels/document.xml.rels',data:X+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="'+R+'styles" Target="styles.xml"/></Relationships>'},
+    {name:'word/document.xml',data:`${X}<w:document ${W}><w:body>${body}<w:sectPr><w:pgSz w:w="12240" w:h="15840"/><w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440" w:header="720" w:footer="720" w:gutter="0"/></w:sectPr></w:body></w:document>`},
+    {name:'word/styles.xml',data:styles},
+  ],DOCX);
+}
+/* PDF: jsPDF (public/vendor, loaded only when needed). Title page, each chapter on a new page, page numbers. */
+async function loadPdf(){
+  if(!window.jspdf)await new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='/vendor/jspdf-4.2.1.umd.min.js';sc.onload=ok;sc.onerror=()=>no(new Error('the PDF tool did not load'));document.head.append(sc)});
+  return window.jspdf.jsPDF;
+}
+async function bookPdf(b){
+  const J=await loadPdf(),d=new J({unit:'pt',format:'letter'}),PW=612,PH=792,M=72,TW=PW-2*M;let y=M;
+  // The PDF's built-in fonts cover Western European letters; other characters become close plain ones.
+  const clean=t=>String(t).replace(/[‘’‚′]/g,"'").replace(/[“”„″]/g,'"').replace(/—/g,'--').replace(/–/g,'-').replace(/…/g,'...').replace(/[   ]/g,' ').normalize('NFC').replace(/[^\x09\x0A\x20-\x7E¡-ÿ]/g,c=>c.normalize('NFD').replace(/[^\x20-\x7E]/g,'')||'?');
+  const put=(text,style,size,o={})=>{
+    d.setFont('times',style);d.setFontSize(size);y+=o.before||0;const lh=size*1.45;
+    for(const para of clean(text).split('\n'))for(const l of d.splitTextToSize(para||' ',TW)){
+      if(y+lh>PH-M){d.addPage();y=M}
+      d.text(l,o.center?PW/2:M,y+size,o.center?{align:'center'}:undefined);y+=lh}
+    y+=o.after||0};
+  let first=true;
+  for(const {t,x} of bookParts(b)){
+    if(t==='title'){y=PH*0.33;put(x,'normal',30,{center:true,after:10})}
+    else if(t==='subtitle')put(x,'italic',16,{center:true,after:6})
+    else if(t==='author')put(x,'normal',14,{center:true,before:24})
+    else if(t==='h1'){d.addPage();y=M;first=false;put(x,'bold',20,{after:14})}
+    else if(t==='h2'){if(y>PH-M-90){d.addPage();y=M}put(x,'bold',14,{before:10,after:6})}
+    else put(x,'normal',12,{after:8});
+  }
+  const n=d.getNumberOfPages();d.setFont('times','normal');d.setFontSize(10);
+  for(let i=2;i<=n;i++){d.setPage(i);d.text(String(i-1),PW/2,PH-36,{align:'center'})}
+  return d.output('blob');
+}
+$('#bkExport').onclick=()=>$('#dlDlg').showModal();
+$('#dlCancel').onclick=()=>$('#dlDlg').close();
+$('#dlDlg').onclick=async e=>{
+  const f=e.target.closest('[data-fmt]');if(!f)return;$('#dlDlg').close();
+  const b=book(),n=slug(b.title);
+  try{
+    if(f.dataset.fmt==='md')await saveFile(n+'.md',bookMd(b),'text/markdown');
+    else if(f.dataset.fmt==='docx')await saveFile(n+'.docx',bookDocx(b),DOCX);
+    else{toast('Making the PDF…');await saveFile(n+'.pdf',await bookPdf(b),'application/pdf')}
+  }catch(err){toast('Could not make the file: '+(err&&err.message||'try again'))}
+};
 $('#bookSel').onchange=e=>{cur=e.target.value;selCh=null;renderAll();loadChat()};
 $('#bkNew').onclick=()=>{const b=blank();books.unshift(b);cur=b.id;selCh=null;save(b);renderAll();location.hash='book';setTimeout(()=>{const t=document.querySelector('[data-f=title]');t.focus();t.select()},50)};
 $('#bkDel').onclick=()=>{const b=book();confirmBox(`Delete “${b.title||'Untitled book'}”, its chapters, guides and recorded answers? This can't be undone.`,()=>removeBook(b.id))};
@@ -708,20 +797,45 @@ function chatEmpty(){chatLog.innerHTML='<div class="chat-empty"><p>Claude can re
 async function loadLibrary(){
   const b=book();if(b.sample||mode!=='db')return;
   try{const r=await post(BASE+'/api',{action:'sessions',id:b.id});const box=$('#libBox');if(!box||book().id!==b.id||!r.sessions.length)return;
-    box.innerHTML='<h3>This book\'s library</h3><p>Saved sessions. Claude checks these when you ask about earlier work.</p>'+r.sessions.map(x=>'<details><summary>'+esc(x.title||'Untitled session')+'<small>'+esc(new Date(x.updated_at).toLocaleDateString())+'</small></summary><div>'+esc(x.summary)+'</div></details>').join('')}
+    box.innerHTML='<h3>This book\'s library</h3><p>Saved sessions. Claude checks these when you ask about earlier work.</p>'+r.sessions.map(x=>'<details><summary>'+esc(x.title||'Untitled session')+'<small>'+esc(new Date(x.updated_at).toLocaleDateString())+(x.auto?' · auto-saved':'')+'</small></summary><div>'+esc(x.summary)+'</div></details>').join('')}
   catch(e){}
 }
 const chatHas=()=>!!chatLog.querySelector('.msg');
+/* Save session (top bar and chat): saves the whole book now, then the chat to the book's library
+   with Claude's summary. With no chat yet, it saves the book alone. */
 async function saveSessionNow(){
   const b=book();
-  if(b.sample||mode!=='db'){toast('Edit the book once so it saves, then try again');return false}
-  if(!chatHas()){toast('There\'s nothing in this chat to save yet');return false}
-  setWorking(true);$('#chatSt').textContent='Saving the session… Claude is writing its summary';
-  try{const r=await post(BASE+'/api',{action:'saveSession',id:b.id});$('#chatSt').textContent='';toast('Saved to this book\'s library: '+(r.session.title||'session'));return true}
-  catch(e){$('#chatSt').textContent='Not saved: '+(e.message||'try again.');return false}
+  if(mode!=='db'){toast(MS.dbError||'Saving is off');return false}
+  if(b.sample){toast('Edit the book once so it saves, then try again');return false}
+  setWorking(true);setSt('Saving…');$('#chatSt').textContent='Saving the session… Claude is writing its summary';
+  try{
+    await flush(b);
+    if(unsaved.has(b.id))throw{message:'the book didn\'t save. Check your connection.'};
+    const r=await post(BASE+'/api',{action:'saveSession',id:b.id}).catch(e=>{if(/nothing in this chat/i.test(e.message||''))return null;throw e});
+    delete chatDirty[b.id];$('#chatSt').textContent='';setSt('Saved');
+    toast(r?'Saved the book and this session: '+(r.session.title||'session'):'Saved the book (no chat to save yet)');
+    if($('#libBox'))loadLibrary();
+    return true}
+  catch(e){$('#chatSt').textContent='Not saved: '+(e.message||'try again.');toast('Not saved: '+(e.message||'try again.'));return false}
   finally{setWorking(false)}
 }
-async function clearChat(){try{if(!book().sample&&mode==='db')await post(BASE+'/api',{action:'clear',id:book().id});chatEmpty()}catch(e){toast('Not cleared: '+(e.message||''))}}
+/* Auto-save every minute (and when the page is hidden): any book changes not yet saved, and each
+   chat that changed since its last save (kept in the library without a summary until Save session). */
+let autoBusy=false;
+async function autoSave(){
+  if(mode!=='db'||chatBusy||autoBusy)return;autoBusy=true;let did=false;
+  try{
+    for(const id of[...unsaved]){const b=books.find(x=>x.id===id);if(b&&!b.sample){await flush(b);did=true}}
+    for(const id of Object.keys(chatDirty)){
+      try{await post(BASE+'/api',{action:'saveSession',id,auto:true});delete chatDirty[id];did=true}
+      catch(e){if(/nothing in this chat|Supabase step/i.test(e.message||''))delete chatDirty[id]}
+    }
+    if(did&&!unsaved.size)setSt('Auto-saved '+new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}));
+  }finally{autoBusy=false}
+}
+setInterval(autoSave,60000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')autoSave()});
+async function clearChat(discard){const id=book().id;try{if(!book().sample&&mode==='db')await post(BASE+'/api',{action:'clear',id,discard:!!discard});delete chatDirty[id];chatEmpty()}catch(e){toast('Not cleared: '+(e.message||''))}}
 async function loadChat(){
   if($('#chat').hidden)return;
   const b=book();$('#chatBook').textContent=b.title||'Untitled book';chatFor=b.id;
@@ -758,6 +872,7 @@ async function sendChat(text){
     });
     $('#chatSt').textContent=err?err:'';
   }catch(e){$('#chatSt').textContent='Something went wrong: '+(e.message||'try again.')}
+  chatDirty[b.id]=true;
   setWorking(false);
 }
 $('#askBtn').onclick=()=>{if(dict&&$('#mic').getAttribute('aria-pressed')==='true')dict.stop().catch(()=>{});$('#chat').hidden=false;document.body.classList.add('chat-open');loadChat();setTimeout(()=>$('#chatIn').focus(),50)};
@@ -766,9 +881,10 @@ $('#chatForm').onsubmit=e=>{e.preventDefault();sendChat($('#chatIn').value)};
 $('#chatIn').onkeydown=e=>{if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){e.preventDefault();sendChat($('#chatIn').value)}};
 chatLog.onclick=e=>{const t=e.target.closest('[data-start]');if(t)sendChat(t.dataset.start)};
 $('#chatSave').onclick=()=>{if(!chatBusy)saveSessionNow()};
+$('#bkSave').onclick=()=>{if(!chatBusy)saveSessionNow()};
 $('#chatNew').onclick=()=>{if(chatBusy)return;if(!chatHas()){toast('The chat is already clear');return}chatMicStop();$('#clearDlg').showModal()};
 $('#clrCancel').onclick=()=>$('#clearDlg').close();
-$('#clrNo').onclick=()=>{$('#clearDlg').close();clearChat()};
+$('#clrNo').onclick=()=>{$('#clearDlg').close();clearChat(true)};
 $('#clrYes').onclick=async()=>{$('#clearDlg').close();if(await saveSessionNow())clearChat()};
 
 /* Uploads: the + button, drag and drop, or paste. Files are read here, then sent with the next message.
