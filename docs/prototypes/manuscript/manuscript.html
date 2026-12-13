@@ -138,8 +138,6 @@ dialog::backdrop{background:rgba(28,32,38,.55)}
 input[type=number]{width:5.5em;display:inline-block}
 /* Ask Claude panel */
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.msg .did{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-.msg .did span{font-size:.75rem;font-weight:500;padding:3px 10px;border-radius:999px;background:color-mix(in srgb,var(--tidal-azure) 14%,transparent);color:var(--ink)}
 .dlg-note{color:var(--muted);font-size:.9rem;margin-top:0}
 .btn.pri:disabled{opacity:.45;cursor:not-allowed}
 .dl-opts{display:grid;gap:8px;margin:4px 0 16px}.dl-opts .btn{width:100%}
@@ -413,7 +411,6 @@ body.claude-working main,body.claude-working .side,body.claude-working .tabbar{o
   <div class="lay">
     <div class="card lay-ctl">
       <h2>Print layout</h2>
-      <p class="hint">The book as printed pages, updated as you write. Chapters only: guides, notes and recorded answers stay out. In a chapter, a line starting with ## or ### is a subheading, and a line of *** is a scene break.</p>
       <label>Trim size<select id="lyTrim"></select></label>
       <label>Font<select id="lyFont"></select></label>
       <div class="ly2">
@@ -933,7 +930,7 @@ function md(t){
     return'<p>'+ls.join('<br>')+'</p>'}).join('');
 }
 function bubble(m){const d=document.createElement('div');d.className='msg '+m.role;
-  if(m.role==='user'){d.textContent=m.text;if(m.files&&m.files.length)d.insertAdjacentHTML('beforeend','<div class="att">'+m.files.map(x=>'<span>📎 <b>'+esc(x)+'</b></span>').join('')+'</div>')}else d.innerHTML=md(m.text||'…')+(m.tools&&m.tools.length?'<div class="did">'+m.tools.map(x=>'<span>'+esc(x)+'</span>').join('')+'</div>':'');
+  if(m.role==='user'){d.textContent=m.text;if(m.files&&m.files.length)d.insertAdjacentHTML('beforeend','<div class="att">'+m.files.map(x=>'<span>📎 <b>'+esc(x)+'</b></span>').join('')+'</div>')}else d.innerHTML=md(m.text||'…');
   chatLog.append(d);chatLog.scrollTop=chatLog.scrollHeight;return d}
 const STARTERS=['Read my book and tell me what it needs most','Draft the next chapter in my voice','Suggest a chapter outline and add it','Tighten chapter 1 without losing any details'];
 function chatEmpty(){chatLog.innerHTML='<div class="chat-empty"><p class="hi">How can I help with this book?</p><p>Claude can outline, draft and rewrite chapters, research facts and fill in the details.</p><div class="starts">'+STARTERS.map(x=>'<button type="button" data-start="'+esc(x)+'">'+esc(x)+'</button>').join('')+'</div><div id="libBox"></div></div>';loadLibrary()}
@@ -1011,7 +1008,7 @@ async function sendChat(text){
       else if(e.t==='status')$('#chatSt').textContent=e.label;
       else if(e.t==='book'){const i=books.findIndex(x=>x.id===e.book.id);if(i>=0)books[i]=e.book;renderAll()}
       else if(e.t==='error')err=e.msg;
-      el.innerHTML=md(reply.text.trim()||'…')+(reply.tools.length?'<div class="did">'+reply.tools.map(x=>'<span>'+esc(x)+'</span>').join('')+'</div>':'');
+      el.innerHTML=md(reply.text.trim()||'…');
       chatLog.scrollTop=chatLog.scrollHeight;
     });
     $('#chatSt').textContent=err?err:'';
