@@ -1,4 +1,4 @@
-import { getCrmMember } from "@/lib/supabase-server";
+import { getManuscriptUser } from "@/lib/manuscript-access";
 import { ask, friendly } from "@/lib/manuscript-ai";
 
 // The page's Claude buttons (outline, expansion guide, shape into prose, questions).
@@ -8,8 +8,8 @@ export const dynamic = "force-dynamic";
 export const maxDuration = 300;
 
 export async function POST(request: Request) {
-  const member = await getCrmMember();
-  if (!member) return Response.json({ error: "You're logged out. Log in again" }, { status: 401 });
+  const who = await getManuscriptUser();
+  if (!who) return Response.json({ error: "You're logged out. Log in again" }, { status: 401 });
   let b: Record<string, unknown>;
   try { b = await request.json(); } catch { return Response.json({ error: "That request isn't readable" }, { status: 400 }); }
   const prompt = typeof b.prompt === "string" ? b.prompt : "";

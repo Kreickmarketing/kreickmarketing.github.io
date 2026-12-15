@@ -1,0 +1,18 @@
+/* Manuscript → Clients (admin). Colours from styles/colors.css only. */
+.ms-clients { max-width: 860px; }
+.ms-clients a:not(.button) { color: var(--color-action); }
+.ms-c-card { display: flex; flex-direction: column; gap: 14px; padding: 20px; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 12px; }
+.ms-c-off { opacity: 0.7; }
+.ms-c-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+.ms-c-add > .button { align-self: flex-start; }
+.ms-c-list { display: flex; flex-direction: column; gap: 14px; }
+.ms-c-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+.ms-c-head p { margin: 2px 0 0; }
+.ms-c-muted { color: var(--color-text-muted); margin: 0; }
+.ms-c-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.ms-c-row input { flex: 1; min-width: 160px; min-height: 44px; padding: 10px 12px; border: 1px solid var(--sage-mist); background: var(--color-surface); font: inherit; color: var(--color-text); }
+.ms-c-actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: space-between; }
+.ms-c-done { color: var(--midnight); background: var(--clay-light); padding: 10px 12px; border-radius: 8px; margin: 0; }
+.ms-c-badge { margin-left: 8px; padding: 2px 8px; border-radius: 999px; background: var(--clay); color: var(--midnight); vertical-align: middle; }
+.ms-clients .button-secondary { background: transparent; color: var(--midnight); border-color: var(--midnight); }
+.ms-clients .button-secondary:hover { background: var(--midnight); color: var(--color-text-inverse); }

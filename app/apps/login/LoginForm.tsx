@@ -9,7 +9,7 @@ export default function LoginForm({ next }: { next: string }) {
     <form action={action} className="crm-login-form">
       <input type="hidden" name="next" value={next} />
       <div className="field">
-        <label htmlFor="username" className="text-sm-semi-bold">Username</label>
+        <label htmlFor="username" className="text-sm-semi-bold">Username or email</label>
         <input id="username" name="username" autoComplete="username" autoCapitalize="none" required />
       </div>
       <div className="field">

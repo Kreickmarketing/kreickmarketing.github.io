@@ -23,10 +23,16 @@ export async function signIn(_prev: LoginState, formData: FormData): Promise<Log
 
   const email = toEmail(username);
   const supabase = await getServerSupabase();
-  const { error } = await supabase.auth.signInWithPassword({ email, password });
+  const { data, error } = await supabase.auth.signInWithPassword({ email, password });
   // Same message for every failure, so it doesn't reveal which usernames exist.
   if (error) return { error: "That username and password don't match." };
 
+  // Manuscript clients (supabase/manuscript-clients.sql) only have the Manuscript app: send them there.
+  const { data: member } = await supabase.from("crm_members").select("user_id").eq("user_id", data.user.id).maybeSingle();
+  if (!member) {
+    const { data: client } = await supabase.from("manuscript_clients").select("active").eq("user_id", data.user.id).maybeSingle();
+    if (client?.active) redirect("/apps/manuscript");
+  }
   redirect(safeNext(formData.get("next")));
 }
 

@@ -1,5 +1,6 @@
 import type Anthropic from "@anthropic-ai/sdk";
-import { getCrmMember, getServerSupabase } from "@/lib/supabase-server";
+import { getServerSupabase } from "@/lib/supabase-server";
+import { getManuscriptUser, ownerFor } from "@/lib/manuscript-access";
 import { chat, friendly, FILE_TAG, type Book } from "@/lib/manuscript-ai";
 import { libraryFor } from "@/lib/manuscript-sessions";
 
@@ -40,8 +41,8 @@ function fileBlocks(raw: unknown): Anthropic.Beta.BetaContentBlockParam[] | stri
 }
 
 export async function POST(request: Request) {
-  const member = await getCrmMember();
-  if (!member) return Response.json({ error: "You're logged out. Log in again" }, { status: 401 });
+  const who = await getManuscriptUser();
+  if (!who) return Response.json({ error: "You're logged out. Log in again" }, { status: 401 });
   let b: Record<string, unknown>;
   try { b = await request.json(); } catch { return Response.json({ error: "That request isn't readable" }, { status: 400 }); }
   const id = typeof b.id === "string" && ID.test(b.id) ? b.id : null;
@@ -51,8 +52,10 @@ export async function POST(request: Request) {
   if (!id || (!text && !files.length)) return Response.json({ error: "Write a message first" }, { status: 400 });
   const viewing = typeof b.viewing === "string" ? b.viewing.replace(/[\]\n]/g, " ").slice(0, 300) : "";
 
+  // Whose book: your own, or for the admin, the owner the page names (lib/manuscript-access.ts).
+  const owner = ownerFor(who, b.owner);
   const supabase = await getServerSupabase();
-  const { data: row, error } = await supabase.from("manuscript_books").select("data, chat").eq("id", id).maybeSingle();
+  const { data: row, error } = await supabase.from("manuscript_books").select("data, chat").eq("user_id", owner).eq("id", id).maybeSingle();
   if (error || !row) return Response.json({ error: "Save the book first, then ask again" }, { status: 404 });
   const book = row.data as Book;
   book.chapters = Array.isArray(book.chapters) ? book.chapters : [];
@@ -68,11 +71,11 @@ export async function POST(request: Request) {
     async start(ctrl) {
       const send = (o: object) => { try { ctrl.enqueue(enc.encode(JSON.stringify(o) + "\n")); } catch { /* the page went away; keep working and save */ } };
       try {
-        const r = await chat(history, book, message, send, await libraryFor(supabase, id));
+        const r = await chat(history, book, message, send, await libraryFor(supabase, owner, id));
         if (r.changed) book.updated = Date.now();
         const { error: saveError } = await supabase.from("manuscript_books")
           .update({ chat: r.history, ...(r.changed ? { data: book, title: String(book.title ?? "").slice(0, 300) } : {}) })
-          .eq("id", id);
+          .eq("user_id", owner).eq("id", id);
         if (saveError) throw new Error(saveError.message);
         if (r.changed) send({ t: "book", book });
         if (r.error) { console.error("Manuscript chat stopped:", r.error); send({ t: "error", msg: friendly(r.error) }); }

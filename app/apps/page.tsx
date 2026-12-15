@@ -16,7 +16,7 @@ export const metadata: Metadata = {
 // Clearmark Apps: a card per team app, in the same style as Studio's My Sites.
 export default async function AppsHome() {
   const member = await getCrmMember();
-  if (!member) redirect("/apps/login?denied=1");
+  if (!member) redirect("/apps/login?denied=1"); // a Manuscript client is sent on to /apps/manuscript from there
 
   return (
     <CrmShell current="apps" username={member.username} className="studio">

@@ -489,6 +489,10 @@ body{overflow-wrap:break-word}
   .chead small,#chatSt{white-space:normal}
   #mTitle{white-space:normal;text-overflow:clip;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;font-size:.95rem;line-height:1.2}
 }
+/* Admin's "Viewing" switcher, the note when the admin is in a client's books, and client accounts (no Drive uploads). */
+.as-pick{padding:4px 10px 10px}.as-pick label{margin:0;font-size:.78rem}.as-pick select{margin-top:4px;min-height:38px;padding:6px 10px;font-size:.9rem}
+.asnote{background:var(--accsoft);color:var(--ink);border-radius:10px;padding:10px 14px;margin:12px auto;max-width:760px}.asnote a{color:var(--acc)}
+body.role-client .cv-file label.btn,body.role-client .team-only{display:none}
 </style>
 </head>
 <body>
@@ -496,6 +500,7 @@ body{overflow-wrap:break-word}
 <aside class="side" id="side" aria-label="Manuscript studio">
   <div class="shead"><a class="logo" href="/apps" title="Back to Clearmark Apps">MS</a><b class="lbl">Manuscript</b><button class="ibtn" type="button" id="sideToggle" aria-label="Collapse sidebar" title="Collapse sidebar"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M9.5 4.5v15"/></svg></button><button class="ibtn" type="button" id="drawerClose" aria-label="Close menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <button class="sitem new" type="button" id="bkNew" title="New book"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>New book</span></button>
+  <div class="lbl as-pick" id="asPick" hidden><label for="asSel">Viewing</label><select id="asSel"></select></div>
   <div id="lblocks" class="lbl">
   <section class="blk" data-blk="books"><h4 class="blk-t" draggable="true" role="button" tabindex="0" aria-expanded="true" title="Click to fold. Drag to move."><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 10l4 4 4-4"/></svg><span>Books</span></h4><div class="blk-b"><div id="bookList"></div></div></section>
   <section class="blk" data-blk="pages"><h4 class="blk-t" draggable="true" role="button" tabindex="0" aria-expanded="true" title="Click to fold. Drag to move."><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 10l4 4 4-4"/></svg><span>Pages</span></h4><div class="blk-b"><ol id="pgList" aria-label="Book pages, in order"></ol></div></section>
@@ -506,7 +511,9 @@ body{overflow-wrap:break-word}
     <button class="sitem" type="button" id="bkSave" title="Save session"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11l3 3v13H5z M8 4v5h7V4 M8 20v-6h8v6"/></svg><span>Save session</span></button>
     <button class="sitem" type="button" id="bkExport" title="Download book"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span>Download book</span></button>
     <button class="sitem danger" type="button" id="bkDel" title="Delete book"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg><span>Delete book</span></button>
-    <a class="sitem" href="/apps" title="All Clearmark apps"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/></svg><span>All apps</span></a>
+    <a class="sitem" href="/apps/manuscript/clients" id="bkClients" title="Clients: logins and their books" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="17" cy="9" r="2.4"/><path d="M16 14.2c2.4 0 4 1.5 4.5 4"/></svg><span>Clients</span></a>
+    <button class="sitem" type="button" id="bkOut" title="Log out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M10 16l-4-4 4-4M6 12h10"/></svg><span>Log out</span></button>
+    <a class="sitem" href="/apps" id="bkApps" title="All Clearmark apps"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/></svg><span>All apps</span></a>
   </div>
 </aside>
 <div class="side-rz" id="sideRz" role="separator" aria-orientation="vertical" aria-label="Resize sidebar" title="Drag to resize. Double-click for the normal width. Drag far left to fold to icons."></div>
@@ -517,6 +524,7 @@ body{overflow-wrap:break-word}
   <span class="dmeta"><span id="docWords"></span><span id="saveSt">Loading…</span></span>
 </header>
 <main id="main">
+<p class="hint asnote" id="asNote" hidden></p>
 <p class="hint ainote" id="aiNote" hidden>Claude isn't connected yet (ANTHROPIC_API_KEY in Vercel), so the generating buttons are hidden. Writing and saving still work.</p>
 <div id="writeView">
   <div class="paper">
@@ -624,7 +632,7 @@ body{overflow-wrap:break-word}
 <section class="blk" data-blk="cover"><h3 class="blk-t" draggable="true" role="button" tabindex="0" aria-expanded="true" title="Click to fold. Drag to move."><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 10l4 4 4-4"/></svg><span>Cover and spine</span></h3><div class="blk-b"><div class="cov lay">
       <div class="cv-file"><b>Front cover</b><span id="cvName-front"></span><label class="btn sm">Upload<input type="file" accept="application/pdf,image/jpeg,image/png,.pdf,.jpg,.jpeg,.png" data-up="front" hidden></label><button class="btn sm" type="button" data-rm="front" hidden>Remove</button></div>
       <div class="cv-file"><b>Back cover</b><span id="cvName-back"></span><label class="btn sm">Upload<input type="file" accept="application/pdf,image/jpeg,image/png,.pdf,.jpg,.jpeg,.png" data-up="back" hidden></label><button class="btn sm" type="button" data-rm="back" hidden>Remove</button></div>
-      <p class="hint" style="margin:-4px 0 14px">PDF, JPG or PNG, saved in Drive under “Manuscript covers”. A PDF uses its first page. One wide file with back, spine and front together also works: upload it as the front cover. With no upload, a text cover is made from the title, subtitle and author.</p>
+      <p class="hint" style="margin:-4px 0 14px"><span class="team-only">PDF, JPG or PNG, saved in Drive under “Manuscript covers”. A PDF uses its first page. One wide file with back, spine and front together also works: upload it as the front cover. </span>With no upload, a text cover is made from the title, subtitle and author.</p>
       <label>Back cover text<textarea id="cvBlurb" rows="5" placeholder="A few lines about the book. Left blank, “What it’s about” from Book details is used."></textarea></label>
       <label>Text cover colour<select id="cvTheme"></select></label>
       <h4>Spine calculator</h4>
@@ -672,17 +680,22 @@ const wc=t=>(String(t||'').trim().match(/\S+/g)||[]).length;
 const fmt=n=>n.toLocaleString();
 const MS=window.__MS__||{books:[],ai:false};
 const BASE='/apps/manuscript';
+/* Whose books are open. Team members and clients: their own. The admin can open a client's
+   (?as=<id>); every request then names that owner, and the server checks the admin may. */
+const OWN=b=>MS.owner&&MS.owner!==MS.me?{...b,owner:MS.owner}:b;
+const BACK=()=>'/apps/login?next='+encodeURIComponent(location.pathname+location.search);
 async function post(url,body){
+  if(url.startsWith(BASE))body=OWN(body);
   const r=await fetch(url,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});
   const j=await r.json().catch(()=>({}));
-  if(r.status===401){location.href='/apps/login?next='+encodeURIComponent(BASE);throw{message:'logged out'}}
+  if(r.status===401){location.href=BACK();throw{message:'logged out'}}
   if(!r.ok)throw{message:j.error||'the request failed.'};
   return j;
 }
 /* Reads a reply that arrives one JSON object per line, calling on(event) for each. */
 async function lines(url,body,on){
-  const r=await fetch(url,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});
-  if(r.status===401){location.href='/apps/login?next='+encodeURIComponent(BASE);throw{message:'logged out'}}
+  const r=await fetch(url,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(OWN(body))});
+  if(r.status===401){location.href=BACK();throw{message:'logged out'}}
   if(!r.ok||!r.body){const j=await r.json().catch(()=>({}));throw{message:j.error||'the request failed.'}}
   const rd=r.body.getReader(),dec=new TextDecoder();let buf='';
   for(;;){const {value,done}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});let i;while((i=buf.indexOf('\n'))>=0){const l=buf.slice(0,i);buf=buf.slice(i+1);if(l.trim())on(JSON.parse(l))}}
@@ -784,7 +797,24 @@ async function removeBook(id){
   if(!books.length)books=[blank()];
   cur=books[0].id;selCh=null;renderAll();
 }
+/* Who is here: the admin gets the switcher and Clients; a client gets only this app (no team links, no Drive uploads). */
+function roles(){
+  const role=MS.role||'member';document.body.classList.add('role-'+role);
+  if(role==='client'){$('#bkApps').hidden=true;const l=$('.shead .logo');l.href=BASE;l.title='Manuscript'}
+  if(role==='admin'){
+    $('#bkClients').hidden=false;
+    const sel=$('#asSel'),ppl=MS.people||[];
+    if(ppl.length>1){
+      sel.innerHTML=ppl.map(p=>`<option value="${esc(p.id)}"${p.id===MS.owner?' selected':''}>${esc(p.name)}</option>`).join('');
+      $('#asPick').hidden=false;
+      sel.onchange=async()=>{try{for(const id of[...unsaved]){const b=books.find(x=>x.id===id);if(b&&!b.sample)await flush(b)}}catch(e){}location.href=BASE+(sel.value===MS.me?'':'?as='+encodeURIComponent(sel.value))};
+    }
+    if(MS.ownerName){const n=$('#asNote');n.hidden=false;n.innerHTML=`You're in <b>${esc(MS.ownerName)}</b>'s books. Changes save to their account. <a href="${BASE}">Back to my books</a>`}
+  }
+  $('#bkOut').onclick=async()=>{try{for(const id of[...unsaved]){const b=books.find(x=>x.id===id);if(b&&!b.sample)await flush(b)}}catch(e){}try{await post(BASE+'/api',{action:'logout'})}catch(e){}location.href='/apps/login'};
+}
 function boot(){
+  roles();
   const loaded=(MS.books||[]).filter(b=>b&&b.id);
   if(loaded.length){books=loaded.sort((a,b)=>(b.updated||0)-(a.updated||0));cur=books[0].id}
   if(MS.dbError){mode='off';setSt(MS.dbError)}

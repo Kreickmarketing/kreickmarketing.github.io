@@ -56,8 +56,9 @@ ${transcript.slice(-400_000)}
   }
 }
 
-export async function listSessions(db: Db, bookId: string) {
-  const { data, error } = await db.from("manuscript_sessions").select(LIST).eq("book_id", bookId).order("created_at", { ascending: false });
+// userId is the book's owner: the admin can see everyone's, and two people can use the same book id.
+export async function listSessions(db: Db, userId: string, bookId: string) {
+  const { data, error } = await db.from("manuscript_sessions").select(LIST).eq("user_id", userId).eq("book_id", bookId).order("created_at", { ascending: false });
   return { sessions: (data ?? []) as SessionRow[], error };
 }
 
@@ -65,7 +66,7 @@ export async function listSessions(db: Db, bookId: string) {
 // auto (the every-minute auto-save): keeps the conversation only, without asking Claude for a
 // summary, and does nothing if the chat hasn't changed since the last save.
 export async function saveSession(db: Db, userId: string, bookId: string, auto = false): Promise<{ session?: SessionRow; error?: string; unchanged?: boolean }> {
-  const { data: row, error } = await db.from("manuscript_books").select("data, chat, session_id").eq("id", bookId).maybeSingle();
+  const { data: row, error } = await db.from("manuscript_books").select("data, chat, session_id").eq("user_id", userId).eq("id", bookId).maybeSingle();
   if (missingTable(error)) return { error: NO_TABLE };
   if (error || !row) return { error: "Save the book first, then try again" };
   const history = (Array.isArray(row.chat) ? row.chat : []) as Anthropic.Beta.BetaMessageParam[];
@@ -73,12 +74,12 @@ export async function saveSession(db: Db, userId: string, bookId: string, auto =
   if (!transcript.trim()) return { error: "There's nothing in this chat to save yet" };
   const messages = chatForDisplay(history).length;
   if (auto && row.session_id) {
-    const { data: old, error: e } = await db.from("manuscript_sessions").select(LIST).eq("id", row.session_id).maybeSingle();
+    const { data: old, error: e } = await db.from("manuscript_sessions").select(LIST).eq("user_id", userId).eq("id", row.session_id).maybeSingle();
     if (e) return { error: missingTable(e) ? NO_TABLE : e.message };
     if (old && (old as SessionRow).messages === messages) return { session: old as SessionRow, unchanged: true };
     if (old) {
       const keep = (old as SessionRow).auto ? plainSummary(transcript) : {};
-      const { data, error: u } = await db.from("manuscript_sessions").update({ ...keep, transcript, messages }).eq("id", row.session_id).select(LIST).maybeSingle();
+      const { data, error: u } = await db.from("manuscript_sessions").update({ ...keep, transcript, messages }).eq("user_id", userId).eq("id", row.session_id).select(LIST).maybeSingle();
       if (u) return { error: u.message };
       if (data) return { session: data as SessionRow };
     }
@@ -86,21 +87,21 @@ export async function saveSession(db: Db, userId: string, bookId: string, auto =
   const fields = { ...(auto ? plainSummary(transcript) : await summarize(row.data as Book, transcript)), transcript, messages, auto };
 
   if (row.session_id) {
-    const { data, error: e } = await db.from("manuscript_sessions").update(fields).eq("id", row.session_id).select(LIST).maybeSingle();
+    const { data, error: e } = await db.from("manuscript_sessions").update(fields).eq("user_id", userId).eq("id", row.session_id).select(LIST).maybeSingle();
     if (e) return { error: missingTable(e) ? NO_TABLE : e.message };
     if (data) return { session: data as SessionRow };
     // Its row was deleted: save it as a new one below.
   }
   const { data, error: e } = await db.from("manuscript_sessions").insert({ ...fields, user_id: userId, book_id: bookId }).select(LIST).single();
   if (e || !data) return { error: missingTable(e) ? NO_TABLE : e?.message ?? "Couldn't save the session" };
-  const { error: link } = await db.from("manuscript_books").update({ session_id: data.id }).eq("id", bookId);
+  const { error: link } = await db.from("manuscript_books").update({ session_id: data.id }).eq("user_id", userId).eq("id", bookId);
   if (link) console.error("Manuscript session link failed:", link);
   return { session: data as SessionRow };
 }
 
 // What the chat reads about past sessions. null when the library isn't set up yet.
-export async function libraryFor(db: Db, bookId: string): Promise<Library | null> {
-  const { sessions, error } = await listSessions(db, bookId);
+export async function libraryFor(db: Db, userId: string, bookId: string): Promise<Library | null> {
+  const { sessions, error } = await listSessions(db, userId, bookId);
   if (error) { if (!missingTable(error)) console.error("Manuscript library failed:", error); return null; }
 
   let index = "Library of saved sessions for this book, newest first. Read this before searching; open a session only when you need more than its summary.\n";
@@ -120,7 +121,7 @@ export async function libraryFor(db: Db, bookId: string): Promise<Library | null
     async search(query: string) {
       const words = [...new Set(query.toLowerCase().match(/[\p{L}\p{N}'-]{3,}/gu) ?? [])].slice(0, 12);
       if (!words.length) return "Give a few words to search for.";
-      const { data, error: e } = await db.from("manuscript_sessions").select(LIST + ", transcript").eq("book_id", bookId);
+      const { data, error: e } = await db.from("manuscript_sessions").select(LIST + ", transcript").eq("user_id", userId).eq("book_id", bookId);
       if (e) return "The library couldn't be read: " + e.message;
       const hits = ((data ?? []) as unknown as (SessionRow & { transcript: string })[]).map((s) => {
         const head = `${s.title}\n${s.topics}\n${s.summary}`.toLowerCase(), body = s.transcript.toLowerCase();
@@ -137,7 +138,7 @@ export async function libraryFor(db: Db, bookId: string): Promise<Library | null
       return hits.map(({ s, snippets }) => `## ${s.title} · saved ${day(s.updated_at)} · session_id ${s.id}\n${s.summary}${snippets.length ? "\nFrom the conversation:\n" + snippets.join("\n") : ""}`).join("\n\n");
     },
     async read(id: string, part: number) {
-      const { data, error: e } = await db.from("manuscript_sessions").select("title, summary, transcript, updated_at").eq("book_id", bookId).eq("id", id).maybeSingle();
+      const { data, error: e } = await db.from("manuscript_sessions").select("title, summary, transcript, updated_at").eq("user_id", userId).eq("book_id", bookId).eq("id", id).maybeSingle();
       if (e || !data) return { text: "No saved session has that session_id.", title: "" };
       const PART = 60_000, parts = Math.max(1, Math.ceil(data.transcript.length / PART)), p = Math.min(Math.max(1, part), parts);
       return {
