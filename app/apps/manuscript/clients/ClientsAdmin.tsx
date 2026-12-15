@@ -19,7 +19,7 @@ export default function ClientsAdmin({ clients }: { clients: ClientRow[] }) {
     <>
       <AddClient />
       <section className="ms-c-list">
-        <h5>Your clients</h5>
+        <h6 className="ms-c-title">Your clients</h6>
         {!clients.length && <p className="text-sm-normal ms-c-muted">No clients yet. Add one above.</p>}
         {clients.map((c) => <Client key={c.id} c={c} />)}
       </section>
@@ -32,16 +32,15 @@ function AddClient() {
   const [password, setPassword] = useState("");
   return (
     <form action={action} className="ms-c-card ms-c-add">
-      <h5>Add a client</h5>
+      <p className="tagline">New client</p>
+      <h6>Add a client</h6>
       <div className="ms-c-fields">
         <div className="field"><label htmlFor="c-name" className="text-sm-semi-bold">Name</label><input id="c-name" name="name" required autoComplete="off" /></div>
         <div className="field"><label htmlFor="c-email" className="text-sm-semi-bold">Email (their username)</label><input id="c-email" name="email" type="email" required autoComplete="off" /></div>
         <div className="field">
           <label htmlFor="c-pass" className="text-sm-semi-bold">Password</label>
-          <div className="ms-c-row">
-            <input id="c-pass" name="password" value={password} onChange={(e) => setPassword(e.target.value)} minLength={8} required autoComplete="new-password" />
-            <button type="button" className="button button-secondary" onClick={() => setPassword(makePassword())}>Make one</button>
-          </div>
+          <input id="c-pass" name="password" value={password} onChange={(e) => setPassword(e.target.value)} minLength={8} required autoComplete="new-password" />
+          <button type="button" className="ms-c-link text-sm-normal" onClick={() => setPassword(makePassword())}>Make a password for me</button>
         </div>
       </div>
       {state.error && <p className="form-note-error text-sm-normal" role="alert">{state.error}</p>}
