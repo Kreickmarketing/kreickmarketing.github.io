@@ -32,6 +32,10 @@
 
 ## Next moves
 
+### Session 2026-12-29: skills for the apps (no app code changed)
+`/studio-upgrades` now covers every app under /apps and lists the artifact each one came from; new `/end-session` skill runs `session-wrap`. Pushed live.
+Next: check sharing on the public artifact "Clearmark CRM" (it is set up to store clients and transcripts).
+
 ### Session Dec 15, 2026: Manuscript client logins (where we stopped)
 Built and checked (build, type check, page test t20 in scratchpad for admin / client / member); not yet tried against live Supabase.
 Andrew's steps: 1. DONE Dec 15 (SQL run). 2. DONE Dec 15 (Supabase's new secret key sb_secret_… added in Vercel as SUPABASE_SERVICE_ROLE_KEY, Secret, project clearmark: vercel.com/clearmark/clearmark/settings/environment-variables). 3. DONE (pushed live Dec 15). 4. www.clearmark.bz/apps/manuscript → sidebar → Clients → Add a client → send them the address, their email and the password.
