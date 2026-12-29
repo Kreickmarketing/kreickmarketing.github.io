@@ -80,3 +80,6 @@ Follow the Kreick pattern: a `sites` row in Supabase (ask Andrew first), the slu
 
 ## Going live (/push-live, or Andrew says "push live")
 Andrew asking is his OK. Re-run step 1, then `git push origin HEAD:main` from that folder (his settings allow exactly that command). Vercel puts it on clearmark.bz in about 2 minutes; check the commit's Vercel status (`gh api repos/Kreickmarketing/kreickmarketing.github.io/commits/<sha>/status`) and tell him it's live. If the push is refused, give him that one command to click Run on.
+
+## Ending a session (/end-session, or Andrew says "end session")
+Use the `end-session` skill (it runs `session-wrap`). It doesn't push; going live is still `/push-live`.
