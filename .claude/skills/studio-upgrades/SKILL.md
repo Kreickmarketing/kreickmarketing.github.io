@@ -39,6 +39,21 @@ The cards on /apps come from `app/apps/apps-list.ts`. **Read it first**: if it l
 - **A new app:** a folder in `app/apps/`, a card in `apps-list.ts`, a row in this table.
 - **Database:** SQL files are in `supabase/`. `docs/project-status.md` says which Supabase project each was run in; check before writing new SQL, ask Andrew before it's run, and turn on Row Level Security for every new table.
 
+## Artifacts behind the apps
+Claude artifacts some apps started from (matched Dec 29, 2026). **The repo is what's live**: changing an artifact doesn't change the app. Read one only when Andrew mentions it or wants a design brought over.
+
+| App | Artifact | What it is |
+| --- | --- | --- |
+| Studio | https://claude.ai/artifact/ErVXjLTHdeD2tCbDRga3JP (ClearMark Studio Builder) | the builder prototype |
+| Studio | the two template canvases, under "The sites" | template design |
+| Studio (Kreick) | https://claude.ai/artifact/2yeY17WpNETVpjiraB9zUm (Andrew K AI Work, public) | source for the Kreick templates |
+| CRM | https://claude.ai/artifact/7omMyg89EDXmAfd3qBHwfy (ClearMark CRM) | the CRM prototype |
+| Manuscript | https://claude.ai/artifact/KdBo9pgpHUW8tqYZzW3JDj (Manuscript studio) | the prototype |
+| Interview | https://claude.ai/artifact/2UaLS69xqFrg1cWCPKjD1M (Puffy Interview Drill) | the same drill as a standalone page |
+
+No artifact found for the launcher and login, Products, Playbook, Create, Drive or Social Studio.
+`Clearmark CRM` (https://claude.ai/artifact/1sFGYEMrhg7cAioUdKRNvK) is a separate, public page with its own data, not the source of `/apps/crm`.
+
 ## The builder
 - `docs/prototypes/studio-builder/studio-builder.html` is the whole builder (one file). Served behind the login by `app/apps/studio/builder/route.ts` at `/apps/studio/builder?site=<slug>`; its API is `app/apps/studio/builder/api/`.
 - Live pages are drawn by `lib/builder-site.ts` + `components/builder-site.css`. Change the builder and the live drawing together.
