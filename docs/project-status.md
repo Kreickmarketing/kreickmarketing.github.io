@@ -35,6 +35,7 @@
 ### Session Dec 30, 2026: all-in-one demo artifact of /apps (no live app code changed)
 Private artifact "Clearmark Apps demo": https://claude.ai/artifact/8rvEScXFKyDtJ1rMbVKjK4. Practice login, every /apps screen built from the real code with sample data (nothing saves to a server), plus copies of Santiago and Full Throttle added to the artifact once. Rebuild: `node scripts/build-apps-demo.mjs <folder>` (stand-ins in `scripts/apps-demo/`), then publish that folder to the same artifact (files not named are kept).
 Checked locally at desktop and phone widths. Not checked: the hosted artifact itself, and the live screens behind the login.
+2026-12-30, end of session: build script and this note pushed live (Vercel success, no screen changed). Andrew skipped the live comparison (sign-in didn't hold in the Browser pane, Chrome extension not connected). Next: Andrew opens the demo and sends a screenshot of anything that differs.
 Not copied in (linked only): Andrew K AI Work, the public Clearmark CRM, both template canvases. Andrew wants to delete the old artifacts later: not yet; do not delete ones the demo only links to, and get a yes first.
 
 ### Session 2026-12-29: skills for the apps (no app code changed)
