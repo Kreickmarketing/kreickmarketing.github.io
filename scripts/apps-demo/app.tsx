@@ -16,6 +16,7 @@ import FigcraftWorkspace from "@/app/apps/create/figcraft/FigcraftWorkspace";
 import DrivePage from "@/app/apps/drive/page";
 import ClientsPage from "@/app/apps/manuscript/clients/page";
 import CrmShell from "@/app/apps/CrmShell";
+import DesignSystemPage from "@/app/design-system/page";
 
 const win = window as any;
 const q = (o: Record<string, string>) => Promise.resolve(o);
@@ -26,6 +27,7 @@ const STUDIO = ["base", "crm", "studio"];
 // (santiago.html, full-throttle/, ai-work.html and public-crm.html, added to it once; the build
 // doesn't make them). The Kreick templates page is rebuilt from the repo each time.
 const MORE = [
+  ["Design system", "/apps/design-system", "The live page plus components"],
   ["Santiago", "/apps/x-santiago", "Copy inside this app"],
   ["Full Throttle", "/apps/x-full-throttle", "Copy inside this app"],
   ["Andrew K AI Work", "/apps/x-ai-work", "Copy inside this app"],
@@ -83,6 +85,19 @@ const ROUTES: Record<string, Route> = {
   "/apps/create/figcraft": { css: ["base", "create"], view: () => <FigcraftWorkspace /> },
   "/apps/drive": { css: [...STUDIO, "drive"], view: () => DrivePage({ searchParams: q({}) as any }) },
   "/apps/manuscript": { css: ["base"], view: () => frame("manuscript.html", "Manuscript") },
+  // clearmark.bz/design-system, followed by the components from the Claude design system
+  // (ds-components.html, added to the artifact once like the other copies).
+  "/apps/design-system": {
+    css: ["base", "ds"],
+    view: () => (
+      <>
+        <style>{win.__PARTS__}</style>
+        {DesignSystemPage()}
+        <iframe src="ds-components.html" title="Components" style={{ display: "block", width: "100%", height: "85vh", border: 0 }} />
+        <a href="/apps" className="demo-note" style={{ textDecoration: "none" }}>Back to all apps</a>
+      </>
+    ),
+  },
   "/apps/x-santiago": { css: ["base"], view: () => extra("santiago.html", "Santiago") },
   "/apps/x-full-throttle": { css: ["base"], view: () => extra("full-throttle/index.html", "Full Throttle") },
   "/apps/x-ai-work": { css: ["base"], view: () => extra("ai-work.html", "Andrew K AI Work") },

@@ -22,6 +22,9 @@ const relative = (s) => s.replace(/(["'`(])\/(studio-media|fonts|vendor)\//g, "$
 /* ---------- the React screens ---------- */
 const demo = "scripts/apps-demo";
 const ALIAS = {
+  "node:fs": `${demo}/stubs.js#fs`,
+  "node:path": `${demo}/stubs.js#path`,
+  "app/actions": `${demo}/stubs.js#signup`,
   "next/image": `${demo}/stubs.js#image`,
   "next/link": `${demo}/stubs.js#link`,
   "next/navigation": `${demo}/stubs.js#navigation`,
@@ -76,7 +79,7 @@ function add(id) {
 const entry = `${demo}/app.tsx`;
 add(entry);
 
-const bundle = `var process={env:{NODE_ENV:"production"}};(function(){var M={${Object.entries(modules)
+const bundle = `var process={env:{NODE_ENV:"production"},cwd:function(){return""}};(function(){var M={${Object.entries(modules)
   .map(([id, code]) => `${JSON.stringify(id)}:function(module,exports,require){${code}\n}`)
   .join(",\n")}},C={};function require(id){if(C[id])return C[id].exports;var m=C[id]={exports:{}};M[id](m,m.exports,require);return m.exports}require(${JSON.stringify(entry)})})();`;
 write("app.js", bundle);
@@ -88,7 +91,9 @@ const sheets = {
   interview: "app/apps/interview/interview.css", drive: "app/apps/drive/drive.css", create: "app/apps/create/create.css",
   clients: "app/apps/manuscript/clients/clients.css", km: "styles/brands/kreick.css",
 };
-write("styles.js", `window.__CSS__=${JSON.stringify(Object.fromEntries(Object.entries(sheets).map(([k, f]) => [k, css(f)])))};`);
+sheets.ds = "app/design-system/design-system.css";
+const parts = ["card", "hero", "site-nav", "footer", "section-header", "credibility", "platforms"].map((n) => `components/${n}.css`);
+write("styles.js", `window.__COLORS__=${JSON.stringify(read("styles/colors.css"))};window.__PARTS__=${JSON.stringify(parts.map(css).join("\n"))};window.__CSS__=${JSON.stringify(Object.fromEntries(Object.entries(sheets).map(([k, f]) => [k, css(f)])))};`);
 
 write("index.html", read(`${demo}/index.html`));
 
@@ -111,6 +116,7 @@ write("kreick-templates.html", relative(read("docs/prototypes/kreick-design-temp
 /* ---------- pictures, fonts, FigCraft ---------- */
 copy("public/logo-white.png", "logo-white.png");
 copy("public/studio-media", "studio-media");
+copy("public/design-system", "design-system");
 copy("docs/prototypes/studio-builder/media", "media");
 copy("public/fonts", "fonts");
 copy("public/vendor/jspdf-4.2.1.umd.min.js", "vendor/jspdf-4.2.1.umd.min.js");

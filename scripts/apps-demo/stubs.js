@@ -7,6 +7,9 @@ exports.image = {
   default: ({ fill, priority, sizes, src, style, ...rest }) =>
     React.createElement("img", { ...rest, src: String(src).replace(/^\//, ""), style: fill ? { position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", ...style } : style }),
 };
+exports.fs = { __esModule: true, default: { readFileSync: () => window.__COLORS__ } };
+exports.path = { __esModule: true, default: { join: (...p) => p.join("/") } };
+exports.signup = { joinMailingList: async () => ({ error: "This is a demo, so sign-ups aren't saved." }) };
 exports.link = { __esModule: true, default: ({ prefetch, ...rest }) => React.createElement("a", rest) };
 exports.navigation = { redirect: () => {}, useRouter: () => ({ push: (h) => window.__go(h), refresh() {} }) };
 
