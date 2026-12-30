@@ -23,15 +23,15 @@ const frame = (src: string, title: string) => <iframe className="demo-full" src=
 const STUDIO = ["base", "crm", "studio"];
 
 // Artifacts that aren't part of /apps. "/apps/x-…" are copies kept inside the demo artifact
-// (santiago.html and full-throttle/, added to it once; the build doesn't make them).
-// The rest need their own saved data or uploads, so they open the original.
+// (santiago.html, full-throttle/, ai-work.html and public-crm.html, added to it once; the build
+// doesn't make them). The Kreick templates page is rebuilt from the repo each time.
 const MORE = [
   ["Santiago", "/apps/x-santiago", "Copy inside this app"],
   ["Full Throttle", "/apps/x-full-throttle", "Copy inside this app"],
-  ["Andrew K AI Work", "https://claude.ai/artifact/2yeY17WpNETVpjiraB9zUm", "Opens the original"],
-  ["Clearmark CRM (separate public page)", "https://claude.ai/artifact/1sFGYEMrhg7cAioUdKRNvK", "Opens the original"],
+  ["Andrew K AI Work", "/apps/x-ai-work", "Copy inside this app"],
+  ["Clearmark CRM (public)", "/apps/x-public-crm", "Copy with sample data"],
+  ["Kreick Marketing templates", "/apps/x-kreick-templates", "View-only copy"],
   ["ClearMark Studio templates canvas", "https://claude.ai/artifact/4SAJ91HAWLnyKJBSLAYmpM", "Opens the original"],
-  ["Kreick Marketing templates canvas", "https://claude.ai/artifact/2QVUF1U7BcnCxZiwFAREQv", "Opens the original"],
 ];
 
 function More() {
@@ -85,6 +85,9 @@ const ROUTES: Record<string, Route> = {
   "/apps/manuscript": { css: ["base"], view: () => frame("manuscript.html", "Manuscript") },
   "/apps/x-santiago": { css: ["base"], view: () => extra("santiago.html", "Santiago") },
   "/apps/x-full-throttle": { css: ["base"], view: () => extra("full-throttle/index.html", "Full Throttle") },
+  "/apps/x-ai-work": { css: ["base"], view: () => extra("ai-work.html", "Andrew K AI Work") },
+  "/apps/x-public-crm": { css: ["base"], view: () => extra("public-crm.html", "Clearmark CRM (public)") },
+  "/apps/x-kreick-templates": { css: ["base"], view: () => extra("kreick-templates.html", "Kreick Marketing templates") },
   "/apps/manuscript/clients": { css: [...STUDIO, "clients"], view: () => ClientsPage() },
 };
 

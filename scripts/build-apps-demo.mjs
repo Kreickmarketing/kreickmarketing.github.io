@@ -105,6 +105,9 @@ const builder = (site) => page("docs/prototypes/studio-builder/studio-builder.ht
 write("builder-clearmark.html", builder("clearmark"));
 write("builder-kreick.html", builder("kreick"));
 
+// Kreick Marketing template boards, as scripts/sync-kreick.mjs draws them.
+write("kreick-templates.html", relative(read("docs/prototypes/kreick-design-templates/preview.html")));
+
 /* ---------- pictures, fonts, FigCraft ---------- */
 copy("public/logo-white.png", "logo-white.png");
 copy("public/studio-media", "studio-media");
@@ -112,7 +115,7 @@ copy("docs/prototypes/studio-builder/media", "media");
 copy("public/fonts", "fonts");
 copy("public/vendor/jspdf-4.2.1.umd.min.js", "vendor/jspdf-4.2.1.umd.min.js");
 for (const f of ["index.html", "figcraft-web-8ee4514eece319ff.js", "figcraft-web-63ec704cd025b8b8_bg.wasm"])
-for (const f of ["LICENSE-MIT", "NOTICE"]) copy(`public/apps/create/figcraft/app/${f}`, `figcraft/${f}.txt`);
   copy(`public/apps/create/figcraft/app/${f}`, `figcraft/${f}`);
+for (const f of ["LICENSE-MIT", "NOTICE"]) copy(`public/apps/create/figcraft/app/${f}`, `figcraft/${f}.txt`);
 
 console.log(`Built ${Object.keys(modules).length} modules into ${out}`);
