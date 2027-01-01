@@ -29,6 +29,7 @@ const nextConfig: NextConfig = {
   // On any other address that folder doesn't exist.
   async rewrites() {
     const kreick = [{ type: "host" as const, value: KREICK_HOSTS }];
+    const socialStudio = process.env.SOCIAL_STUDIO_URL?.trim().replace(/\/+$/, "");
     return {
       beforeFiles: [
         { source: "/kreick-site/:path*", missing: kreick, destination: "/not-found" },
@@ -37,7 +38,12 @@ const nextConfig: NextConfig = {
         { source: "/:path((?!_next/|fonts/|studio-media/|files/).+)", has: kreick, destination: "/kreick-site/:path" },
         { source: "/", has: kreick, destination: "/kreick-site" },
       ],
-      afterFiles: [],
+      // Social Studio is its own Vercel project. SOCIAL_STUDIO_URL is its address; without it nothing is attached.
+      // It is read when the site is built, so set it in Vercel before deploying.
+      afterFiles: socialStudio ? [
+        { source: "/apps/socialstudio", destination: `${socialStudio}/apps/socialstudio` },
+        { source: "/apps/socialstudio/:path+", destination: `${socialStudio}/apps/socialstudio/:path+` },
+      ] : [],
       fallback: [],
     };
   },
