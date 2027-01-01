@@ -27,7 +27,8 @@ export async function proxy(request: NextRequest) {
   // Pages a logged-out visitor may open: log in, ask for a reset email, and the
   // link that email contains.
   const path = request.nextUrl.pathname;
-  const isPublic = ["/apps/login", "/apps/forgot", "/apps/auth"].some((p) => path.startsWith(p));
+  // "/apps/daily/" is Daily's icons and its own requests, which check the login themselves; the page isn't included.
+  const isPublic = ["/apps/login", "/apps/forgot", "/apps/auth", "/apps/daily/"].some((p) => path.startsWith(p));
   if (!user && !isPublic) {
     // Remember the page they asked for, so logging in takes them straight there.
     const login = new URL("/apps/login", request.url);

@@ -33,6 +33,7 @@ The cards on /apps come from `app/apps/apps-list.ts`. **Read it first**: if it l
 | Create (FigCraft) | `/apps/create` | `app/apps/create/` (list in `craft-list.ts`); FigCraft's build is in `public/apps/create/figcraft/app/`, made from the fork `Kreickmarketing/figcraft`, branch `clearmark-web` (`VERSION.txt` says how to rebuild; don't hand-edit it) |
 | Drive | `/apps/drive` | `app/apps/drive/`, `lib/drive.ts`, public file links `app/files/` |
 | Manuscript | `/apps/manuscript` | one HTML file `docs/prototypes/manuscript/manuscript.html`; `app/apps/manuscript/`, `lib/manuscript-*.ts` |
+| Daily | `/apps/daily` | one HTML file `docs/prototypes/daily/daily.html` + `bridge.js` (connects it to Supabase and Claude); `app/apps/daily/`, `lib/daily.ts`, `supabase/daily.sql`. Only people in `daily_people` see it |
 | Social Studio | `/apps/socialstudio` | "Coming": to be a separate Vercel project, not built here yet (`docs/apps-url-migration-plan.md` section 6) |
 
 - **Who can get in:** team members see every app. Manuscript client logins see only Manuscript and their own books; keep it that way when touching login, `proxy.ts` or Manuscript.

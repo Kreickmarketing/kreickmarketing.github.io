@@ -12,6 +12,8 @@ export const APPS: AppCard[] = [
   { key: "create", name: "Create", href: "/apps/create", blurb: "FigCraft and the Craft apps" },
   { key: "drive", name: "Drive", href: "/apps/drive", blurb: "Every file, in folders" },
   { key: "manuscript", name: "Manuscript", href: "/apps/manuscript", blurb: "Write books with Claude", fullLoad: true },
+  // Shown only to people on Daily's own list (app/apps/page.tsx).
+  { key: "daily", name: "Daily", href: "/apps/daily", blurb: "Steps, meals and weight", thumbnail: "/apps/daily/card.png", fullLoad: true },
   // Until the products are moved into the CRM by hand; then remove this card.
   { key: "products", name: "Products", href: "/apps/crm/products", blurb: "Price list" },
   { key: "socialstudio", name: "Social Studio", href: "/apps/socialstudio", blurb: "Social posts and calendar", fullLoad: true },

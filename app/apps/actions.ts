@@ -32,6 +32,9 @@ export async function signIn(_prev: LoginState, formData: FormData): Promise<Log
   if (!member) {
     const { data: client } = await supabase.from("manuscript_clients").select("active").eq("user_id", data.user.id).maybeSingle();
     if (client?.active) redirect("/apps/manuscript");
+    // Someone who only has Daily (supabase/daily.sql) goes straight there.
+    const { data: daily } = await supabase.from("daily_people").select("user_id").eq("user_id", data.user.id).maybeSingle();
+    if (daily) redirect("/apps/daily");
   }
   redirect(safeNext(formData.get("next")));
 }

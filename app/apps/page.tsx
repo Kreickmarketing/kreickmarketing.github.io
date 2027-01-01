@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getCrmMember } from "@/lib/supabase-server";
+import { hasDaily } from "@/lib/daily";
 import CrmShell from "./CrmShell";
 import { APPS, type AppCard } from "./apps-list";
 import "./clrcrm.css";
@@ -18,6 +19,8 @@ export default async function AppsHome() {
   const member = await getCrmMember();
   if (!member) redirect("/apps/login?denied=1"); // a Manuscript client is sent on to /apps/manuscript from there
 
+  const apps = (await hasDaily()) ? APPS : APPS.filter((a) => a.key !== "daily"); // Daily is personal
+
   return (
     <CrmShell current="apps" username={member.username} className="studio">
       <main className="studio-app">
@@ -27,7 +30,7 @@ export default async function AppsHome() {
             <h1>Clearmark Apps</h1>
           </div>
           <ul className="studio-sites">
-            {APPS.map((app) => (
+            {apps.map((app) => (
               <li key={app.key}>
                 {app.status === "coming"
                   ? <div className="studio-site studio-site-coming" aria-disabled="true"><Card app={app} /></div>
